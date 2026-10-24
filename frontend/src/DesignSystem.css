@@ -1,0 +1,569 @@
+/* =========================================================
+   AI INTERVIEW PRACTICE SYSTEM
+   GLOBAL DESIGN SYSTEM
+   ========================================================= */
+
+/* =========================
+   Design Tokens
+========================= */
+
+:root {
+  /* Colors */
+  --color-primary: #182433;
+  --color-primary-hover: #2b3858;
+  --color-logo-accent: #c8b4f5;
+  --color-deep-accent: #292740;
+  --color-deep-accent-hover: #343150;
+
+  --color-text: #182433;
+  --color-text-soft: rgba(24, 36, 51, 0.67);
+  --color-text-muted: rgba(24, 36, 51, 0.55);
+
+  --color-white: #ffffff;
+  --color-background: #ffffff;
+  --color-surface: rgba(255, 255, 255, 0.88);
+
+  --color-border: rgba(24, 36, 51, 0.12);
+  --color-border-soft: rgba(255, 255, 255, 0.65);
+
+  /* Accent colors */
+  --color-lavender: #e7ddff;
+  --color-pink: #f8dced;
+  --color-peach: #ffe1da;
+  --color-cream: #fff0d6;
+
+  /* Typography */
+  --font-primary: Arial, Helvetica, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+
+  /* Radius */
+  --radius-small: 10px;
+  --radius-medium: 14px;
+  --radius-large: 18px;
+  --radius-card: 23px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-card:
+    0 18px 45px rgba(25, 35, 65, 0.07);
+
+  --shadow-card-soft:
+    0 10px 30px rgba(80, 60, 90, 0.035);
+
+  --shadow-button:
+    0 8px 20px rgba(24, 36, 51, 0.16);
+
+  /* Layout */
+  --page-width: 1250px;
+  --page-width-content: 1000px;
+  --page-gutter: 88%;
+  --page-gutter-narrow: 90%;
+}
+
+
+/* =========================
+   Global Typography
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  font-family: var(--font-primary);
+}
+
+button {
+  font: inherit;
+}
+
+/* =========================
+   Shared Page Background
+========================= */
+
+.page-background {
+  min-height: 100vh;
+
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse 70% 45% at 52% 18%,
+      rgba(255, 224, 198, 0.58) 0%,
+      rgba(248, 220, 202, 0.42) 32%,
+      rgba(240, 226, 216, 0.25) 58%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 88% 42%,
+      rgba(238, 218, 229, 0.32) 0%,
+      rgba(232, 225, 229, 0.20) 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 48% 40% at 8% 52%,
+      rgba(220, 220, 232, 0.30) 0%,
+      rgba(230, 226, 226, 0.16) 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 60% 32% at 48% 90%,
+      rgba(242, 224, 211, 0.20) 0%,
+      rgba(228, 224, 228, 0.12) 50%,
+      transparent 75%
+    ),
+    #ffffff;
+}
+
+.page-background-soft {
+  background:
+    radial-gradient(
+      circle at 15% 30%,
+      rgba(232, 222, 255, 0.75),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(255, 226, 214, 0.7),
+      transparent 32%
+    ),
+    #faf9f8;
+}
+
+
+/* =========================
+   Shared Decorative Circles
+========================= */
+.page-circle {
+  position: absolute;
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.page-circle-left {
+  width: 500px;
+  height: 500px;
+
+  left: -250px;
+  top: 280px;
+
+  background: rgba(226, 214, 255, 0.32);
+}
+
+.page-circle-right {
+  width: 450px;
+  height: 450px;
+
+  right: -220px;
+  top: 180px;
+
+  background: rgba(255, 225, 211, 0.30);
+}
+
+
+/* =========================
+   Shared Navbar
+========================= */
+
+.site-navbar {
+  width: var(--page-gutter);
+  max-width: var(--page-width);
+
+  margin: 0 auto;
+
+  padding: 28px 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  position: relative;
+  z-index: 5;
+}
+
+
+/* =========================
+   Shared Brand
+========================= */
+
+.site-brand {
+  border: none;
+  background: transparent;
+
+  padding: 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 10px;
+
+  color: var(--color-primary);
+
+  cursor: pointer;
+
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.site-logo {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-small);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+
+  background: transparent;
+  color: var(--color-primary);
+
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.site-logo-i,
+.site-logo-p {
+  position: absolute;
+
+  top: 6px;
+
+  font-size: 29px;
+}
+
+.site-logo-i {
+  left: 7px;
+}
+
+.site-logo-p {
+  left: 15px;
+}
+
+.site-logo-dot {
+  position: absolute;
+
+  width: 7px;
+  height: 7px;
+
+  top: 2px;
+  left: 9px;
+
+  border-radius: 50%;
+
+  background: var(--color-logo-accent);
+}
+
+
+/* =========================
+   Shared Navbar Actions
+========================= */
+
+.site-navbar-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.site-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-user-avatar {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: var(--color-lavender);
+  color: #353445;
+
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.site-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.site-user-name {
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.site-user-label {
+  color: rgba(24, 36, 51, 0.48);
+  font-size: 10px;
+}
+
+
+/* =========================
+   Primary Button
+========================= */
+
+.primary-button {
+  min-height: 46px;
+
+  padding: 0 25px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  border: none;
+  border-radius: var(--radius-pill);
+
+  background: var(--button-background, var(--color-primary));
+  color: var(--color-white);
+
+  cursor: pointer;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.primary-button:hover {
+  background: var(--button-hover-background, var(--color-primary-hover));
+
+  transform: translateY(-1px);
+
+  box-shadow: var(--shadow-button);
+}
+
+
+/* =========================
+   Secondary Button
+========================= */
+
+.secondary-button {
+  min-height: 42px;
+
+  padding: 0 22px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--button-border, rgba(24, 36, 51, 0.22));
+  border-radius: var(--radius-pill);
+
+  background: var(--button-background, rgba(255, 255, 255, 0.40));
+  color: var(--button-color, var(--color-primary));
+
+  cursor: pointer;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.secondary-button:hover {
+  background: var(--button-hover-background, rgba(255, 255, 255, 0.75));
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================
+   Shared Card
+========================= */
+
+.design-card {
+  background: var(--design-card-background, var(--color-surface));
+
+  border: 1px solid var(--design-card-border, var(--color-border-soft));
+
+  border-radius: var(--design-card-radius, var(--radius-card));
+
+  box-shadow: var(--design-card-shadow, var(--shadow-card));
+
+  backdrop-filter: var(--design-card-blur, blur(5px));
+  -webkit-backdrop-filter: var(--design-card-blur, blur(5px));
+}
+
+.design-card-list {
+  --design-card-border: rgba(225, 225, 232, 0.9);
+  --design-card-radius: 20px;
+  --design-card-shadow: 0 10px 28px rgba(35, 30, 55, 0.045);
+
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.design-card-prominent {
+  --design-card-border: rgba(235, 232, 238, 0.95);
+  --design-card-radius: 26px;
+  --design-card-shadow:
+    0 25px 60px rgba(50, 43, 75, 0.08),
+    0 4px 12px rgba(50, 43, 75, 0.03);
+
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+
+/* =========================
+   Shared Eyebrow
+========================= */
+
+.design-eyebrow {
+  margin: 0;
+
+  color: var(--color-text-muted);
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 3px;
+}
+
+
+/* =========================
+   Shared Display Heading
+========================= */
+
+.design-heading {
+  margin: 0;
+
+  color: var(--color-primary);
+
+  font-family: var(--font-display);
+
+  font-weight: 500;
+
+  letter-spacing: -1.5px;
+}
+
+
+/* =========================
+   Shared Arrow
+========================= */
+
+.design-arrow {
+  font-size: 20px;
+  line-height: 1;
+}
+
+
+/* =========================
+   Shared Dividers
+========================= */
+
+.design-divider {
+  width: 100%;
+  height: 1px;
+
+  background: rgba(24, 36, 51, 0.08);
+}
+
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 650px) {
+  .site-navbar {
+    width: var(--page-gutter);
+    padding: 20px 0;
+  }
+
+  .site-brand {
+    font-size: 18px;
+  }
+
+  .site-navbar-actions {
+    gap: 7px;
+  }
+
+  .primary-button,
+  .secondary-button {
+    min-height: 38px;
+
+    padding: 0 15px;
+
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-navbar {
+    width: var(--page-gutter-narrow);
+  }
+
+  .site-brand {
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .site-logo {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .site-logo-i,
+  .site-logo-p {
+    top: 5px;
+    font-size: 26px;
+  }
+
+  .site-logo-i {
+    left: 6px;
+  }
+
+  .site-logo-p {
+    left: 13px;
+  }
+
+  .site-logo-dot {
+    width: 6px;
+    height: 6px;
+
+    top: 2px;
+    left: 8px;
+  }
+}
+
+@media (max-width: 550px) {
+  .site-user-info {
+    display: none;
+  }
+}

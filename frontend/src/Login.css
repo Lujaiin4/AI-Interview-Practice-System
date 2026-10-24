@@ -1,0 +1,394 @@
+/* ================================
+   LOGIN PAGE
+================================ */
+
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 35%,
+      rgba(238, 242, 252, 0.9),
+      rgba(248, 249, 252, 0.55) 48%,
+      #fbfaf9 85%
+    );
+
+  color: var(--color-primary);
+}
+
+
+/* ================================
+   DECORATIVE CIRCLES
+================================ */
+
+.login-page::before,
+.login-page::after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(155, 178, 220, 0.32);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.login-page::before {
+  width: 430px;
+  height: 430px;
+  left: -260px;
+  top: 90px;
+}
+
+.login-page::after {
+  width: 470px;
+  height: 470px;
+  right: -280px;
+  top: 70px;
+}
+
+
+/* ================================
+   LOGIN CARD
+================================ */
+
+.login-card {
+  --design-card-background: rgba(255, 255, 255, 0.94);
+  --design-card-border: rgba(188, 197, 211, 0.5);
+  --design-card-radius: 18px;
+  --design-card-shadow: 0 24px 70px rgba(38, 54, 73, 0.09);
+  --design-card-blur: none;
+
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 460px;
+
+  padding: 42px 46px 36px;
+
+}
+
+
+/* ================================
+   BACK BUTTON
+================================ */
+
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  margin: 0 0 45px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: #64758b;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.login-back:hover {
+  color: #102333;
+}
+
+
+/* ================================
+   HEADER
+================================ */
+
+.login-header {
+  margin-top: 0;
+  text-align: center;
+}
+
+.login-header h1 {
+  margin: 0 0 14px;
+
+  color: #102333;
+
+  font-size: 50px;
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.login-header p {
+  margin: 0 0 34px;
+
+  color: #64758b;
+
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+
+/* ================================
+   FORM FIELDS
+================================ */
+
+.login-field {
+  margin-bottom: 20px;
+}
+
+.login-field label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #102333;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.login-field input {
+  width: 100%;
+  height: 50px;
+
+  padding: 0 15px;
+
+  border: 1px solid #c4ccd7;
+  border-radius: 9px;
+
+  outline: none;
+
+  color: #102333;
+  background: #ffffff;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+
+  box-sizing: border-box;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-field input::placeholder {
+  color: #9aa6b5;
+}
+
+.login-field input:focus {
+  border-color: #58718a;
+
+  box-shadow:
+    0 0 0 3px rgba(88, 113, 138, 0.1);
+}
+
+
+/* ================================
+   ERROR MESSAGE
+================================ */
+
+.login-error {
+  margin: -5px 0 15px;
+
+  color: #b42318;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+
+  text-align: left;
+}
+
+
+/* ================================
+   SUCCESS MESSAGE
+================================ */
+
+.login-success {
+  margin: -5px 0 15px;
+
+  color: #18794e;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+
+  text-align: left;
+}
+
+
+/* ================================
+   SIGN IN BUTTON
+================================ */
+
+.login-submit {
+  --button-background: #102d3d;
+  --button-hover-background: #17394c;
+
+  width: 100%;
+  height: 54px;
+
+  margin-top: 8px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+
+  border: 1px solid #102d3d;
+  border-radius: 9px;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 10px 25px rgba(22, 43, 60, 0.12);
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-arrow {
+  font-family: Arial, sans-serif;
+  font-size: 23px;
+  font-weight: 300;
+}
+
+.login-submit:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 14px 30px rgba(22, 43, 60, 0.18);
+}
+
+
+/* ================================
+   DISABLED STATE
+================================ */
+
+.login-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+  transform: none;
+}
+
+.login-field input:disabled {
+  background: #f5f6f8;
+  cursor: not-allowed;
+}
+
+
+/* ================================
+   SIGN UP TEXT
+================================ */
+
+.login-signup-text {
+  margin: 25px 0 0;
+
+  text-align: center;
+
+  color: #68778b;
+
+  font-size: 15px;
+}
+
+.login-signup-text button {
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: var(--color-primary);
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.login-signup-text button:hover {
+  text-decoration: underline;
+}
+
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width: 600px) {
+  .login-page {
+    padding: 25px 16px;
+  }
+
+  .login-card {
+    padding: 32px 25px 30px;
+  }
+
+  .login-back {
+    margin-bottom: 38px;
+  }
+
+  .login-header h1 {
+    font-size: 42px;
+  }
+
+  .login-header p {
+    font-size: 15px;
+  }
+}
+
+.login-forgot-row {
+  margin: -8px 0 18px;
+  text-align: right;
+}
+
+.login-forgot-row a {
+  color: #17394c;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.login-forgot-row a:hover {
+  text-decoration: underline;
+}
+
+.login-verification-prompt {
+  margin: -4px 0 15px;
+  padding: 12px 14px;
+  border: 1px solid rgba(143, 123, 184, 0.2);
+  border-radius: 9px;
+  background: rgba(231, 221, 255, 0.28);
+  color: #353445;
+  text-align: left;
+}
+
+.login-verification-prompt p {
+  margin: 0 0 7px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.login-verification-prompt button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #17394c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-verification-prompt button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
