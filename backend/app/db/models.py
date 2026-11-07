@@ -11,28 +11,52 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     Float,
+    Index,
     Text,
     JSON,
     ForeignKey,
+    text,
+    true,
 )
 from sqlalchemy.orm import relationship
 
-from app.db.database import Base
+from app.db.base import Base
 
 
 class User(Base):
     """A registered user."""
 
     __tablename__ = "users"
+    __table_args__ = (
+        Index(
+            "uq_users_email_verification_token_hash",
+            "email_verification_token_hash",
+            unique=True,
+            postgresql_where=text("email_verification_token_hash IS NOT NULL"),
+            sqlite_where=text("email_verification_token_hash IS NOT NULL"),
+        ),
+        Index(
+            "uq_users_password_reset_token_hash",
+            "password_reset_token_hash",
+            unique=True,
+            postgresql_where=text("password_reset_token_hash IS NOT NULL"),
+            sqlite_where=text("password_reset_token_hash IS NOT NULL"),
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False, index=True)
     password_hash = Column(String, nullable=False)
-    email_verified = Column(Boolean, nullable=False, default=True)
-    email_verification_token_hash = Column(String(64), nullable=True, index=True)
+    email_verified = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
+    )
+    email_verification_token_hash = Column(String(64), nullable=True)
     email_verification_expires_at = Column(DateTime(timezone=True), nullable=True)
-    password_reset_token_hash = Column(String(64), nullable=True, index=True)
+    password_reset_token_hash = Column(String(64), nullable=True)
     password_reset_expires_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -124,7 +148,12 @@ class Answer(Base):
     __tablename__ = "answers"
 
     id = Column(Integer, primary_key=True, index=True)
-    question_id = Column(Integer, ForeignKey("questions.id"), nullable=False)
+    question_id = Column(
+        Integer,
+        ForeignKey("questions.id"),
+        nullable=False,
+        unique=True,
+    )
 
     answer_text = Column(Text, nullable=False)
 
