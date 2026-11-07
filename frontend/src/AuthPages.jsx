@@ -107,7 +107,7 @@ export function ForgotPasswordPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Could not submit the request.");
-      setMessage(data.message || "If an account matches that email, instructions will be sent shortly.");
+      setMessage("If your email is registered, you will receive password reset instructions shortly.");
     } catch (requestError) {
       setError(requestError.message || "Could not submit the request.");
     } finally {

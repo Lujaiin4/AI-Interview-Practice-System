@@ -45,7 +45,7 @@ function App() {
   };
 
   if (window.location.pathname === "/login") {
-    return <Login onBack={goHome} />;
+    return <Login onBack={() => { window.location.href = "/"; }} />;
   }
 
   if (window.location.pathname === "/signup") {
