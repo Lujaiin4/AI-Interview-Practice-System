@@ -8,3 +8,4 @@ python-multipart==0.0.20
 pypdf==5.1.0
 python-docx==1.1.2
 passlib[bcrypt]
+openai
