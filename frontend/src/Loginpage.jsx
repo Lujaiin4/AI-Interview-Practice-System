@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./Login.css";
+import { API_BASE_URL } from "./api.js";
 
 function Login({ onBack, onLoginSuccess }) {
   const [email, setEmail] = useState("");
@@ -21,7 +22,7 @@ function Login({ onBack, onLoginSuccess }) {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/auth/login",
+        `${API_BASE_URL}/auth/login`,
         {
           method: "POST",
           headers: {
@@ -83,7 +84,7 @@ function Login({ onBack, onLoginSuccess }) {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/auth/resend-verification",
+        `${API_BASE_URL}/auth/resend-verification`,
         {
           method: "POST",
           headers: {

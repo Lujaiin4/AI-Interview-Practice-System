@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./InterviewSetup.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import { API_BASE_URL } from "./api.js";
 
 function InterviewSetup({ onBack }) {
   const [interviewType, setInterviewType] = useState("technical");
@@ -59,7 +60,7 @@ function InterviewSetup({ onBack }) {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/interview/cv/upload",
+        `${API_BASE_URL}/interview/cv/upload`,
         {
           method: "POST",
           body: formData,

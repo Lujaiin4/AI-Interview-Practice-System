@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./InterviewPage.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import { API_BASE_URL } from "./api.js";
 
 function InterviewPage() {
   const [settings, setSettings] = useState(null);
@@ -37,7 +38,7 @@ function InterviewPage() {
     const startInterview = async () => {
       try {
         const response = await fetch(
-          "http://127.0.0.1:8000/interview/start",
+          `${API_BASE_URL}/interview/start`,
           {
             method: "POST",
             headers: {
@@ -119,7 +120,7 @@ function InterviewPage() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/interview/${interviewId}/answer`,
+        `${API_BASE_URL}/interview/${interviewId}/answer`,
         {
           method: "POST",
           headers: {

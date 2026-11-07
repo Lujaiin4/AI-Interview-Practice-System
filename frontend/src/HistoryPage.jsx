@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./HistoryPage.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import { API_BASE_URL } from "./api.js";
 
 function HistoryPage() {
   const [user, setUser] = useState(null);
@@ -28,7 +29,7 @@ function HistoryPage() {
     setUser(parsedUser);
 
     fetch(
-      `http://127.0.0.1:8000/interview/user/${parsedUser.user_id}`
+      `${API_BASE_URL}/interview/user/${parsedUser.user_id}`
     )
       .then((response) => response.json())
       .then((data) => {

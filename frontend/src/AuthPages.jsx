@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import "./AuthPages.css";
 import "./Login.css";
+import { API_BASE_URL } from "./api.js";
 
-const AUTH_API = "http://127.0.0.1:8000/auth";
+const AUTH_API = `${API_BASE_URL}/auth`;
 
 function AuthShell({ eyebrow, title, description, children, footer }) {
   return (

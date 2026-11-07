@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./PerformancePage.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import { API_BASE_URL } from "./api.js";
 
 function PerformancePage() {
   const [result, setResult] = useState(null);
@@ -14,7 +15,7 @@ function PerformancePage() {
     const fetchResult = async () => {
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/interview/${interviewId}/result`
+          `${API_BASE_URL}/interview/${interviewId}/result`
         );
 
         const data = await response.json();

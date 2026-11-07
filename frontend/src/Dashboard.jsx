@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./Dashboard.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import { API_BASE_URL } from "./api.js";
 
 function Dashboard() {
   const [user, setUser] = useState(null);
@@ -16,7 +17,7 @@ function Dashboard() {
       const parsedUser = JSON.parse(savedUser);
       setUser(parsedUser);
 
-      fetch(`http://127.0.0.1:8000/interview/user/${parsedUser.user_id}`)
+      fetch(`${API_BASE_URL}/interview/user/${parsedUser.user_id}`)
         .then((response) => response.json())
         .then((data) => {
           setInterviews(Array.isArray(data) ? data : []);
