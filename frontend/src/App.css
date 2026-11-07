@@ -901,7 +901,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(45px, 13vw, 65px);
+    font-size: clamp(40px, 12vw, 65px);
     letter-spacing: -2.5px;
   }
 
@@ -964,10 +964,6 @@
 @media (max-width: 420px) {
   .hero {
     padding-top: 15px;
-  }
-
-  .hero h1 {
-    font-size: clamp(40px, 12vw, 55px);
   }
 
   .modal-buttons {
