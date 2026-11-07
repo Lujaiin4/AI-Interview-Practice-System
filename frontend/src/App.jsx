@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -20,8 +20,25 @@ function App() {
   const [currentPage, setCurrentPage] = useState("home");
 
   const [showSettings, setShowSettings] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const mobileMenuRef = useRef(null);
+  const mobileMenuButtonRef = useRef(null);
   const [theme, setTheme] = useState("light");
   const [language, setLanguage] = useState("en");
+
+  useEffect(() => {
+    if (!showMobileMenu) return;
+
+    const closeOnOutsideClick = (event) => {
+      if (!mobileMenuRef.current?.contains(event.target)) {
+        setShowMobileMenu(false);
+        setShowSettings(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [showMobileMenu]);
 
   const goHome = () => {
     setCurrentPage("home");
@@ -109,6 +126,90 @@ if (window.location.pathname === "/history") {
   return <HistoryPage />;
 }
 
+  const renderSettings = (mobile) => (
+    <div className={`settings-wrapper ${mobile ? "mobile-settings" : "desktop-settings"}`}>
+      <button
+        className="settings-button"
+        type="button"
+        onClick={() => setShowSettings(!showSettings)}
+        aria-label="Settings"
+        aria-expanded={showSettings}
+      >
+        <span aria-hidden="true">⚙</span>
+        {mobile && <span>Settings</span>}
+      </button>
+
+      {showSettings && (
+        <div className="settings-menu">
+          <div className="settings-section">
+            <div className="settings-title">
+              <span>◉</span>
+              <span>Theme</span>
+            </div>
+
+            <div className="theme-options">
+              <button
+                className={`theme-option ${theme === "light" ? "active" : ""}`}
+                onClick={() => setTheme("light")}
+                type="button"
+              >
+                <span className="theme-circle light-circle"></span>
+                <span>Light</span>
+              </button>
+
+              <button
+                className={`theme-option ${theme === "soft" ? "active" : ""}`}
+                onClick={() => setTheme("soft")}
+                type="button"
+              >
+                <span className="theme-circle soft-circle"></span>
+                <span>Soft</span>
+              </button>
+
+              <button
+                className={`theme-option ${theme === "dark" ? "active" : ""}`}
+                onClick={() => setTheme("dark")}
+                type="button"
+              >
+                <span className="theme-circle dark-circle"></span>
+                <span>Dark</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="settings-divider"></div>
+
+          <div className="settings-section">
+            <div className="settings-title">
+              <span>◎</span>
+              <span>Language</span>
+            </div>
+
+            <div className="language-options">
+              <button
+                className={`language-option ${language === "en" ? "active" : ""}`}
+                onClick={() => setLanguage("en")}
+                type="button"
+              >
+                <span>English</span>
+                {language === "en" && <span>✓</span>}
+              </button>
+
+              <button
+                className={`language-option ${language === "ar" ? "active" : ""}`}
+                onClick={() => setLanguage("ar")}
+                type="button"
+              >
+                <span>العربية</span>
+                {language === "ar" && <span>✓</span>}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="landing-page">
       <div className="background-circle circle-one"></div>
@@ -116,99 +217,44 @@ if (window.location.pathname === "/history") {
       <div className="background-circle circle-three"></div>
 
       <Navbar brand={<Brand onClick={goHome} />}>
-          <div className="settings-wrapper">
-            <button
-              className="settings-button"
-              type="button"
-              onClick={() => setShowSettings(!showSettings)}
-              aria-label="Settings"
-            >
-              ⚙
-            </button>
-
-            {showSettings && (
-              <div className="settings-menu">
-                <div className="settings-section">
-                  <div className="settings-title">
-                    <span>◉</span>
-                    <span>Theme</span>
-                  </div>
-
-                  <div className="theme-options">
-                    <button
-                      className={`theme-option ${
-                        theme === "light" ? "active" : ""
-                      }`}
-                      onClick={() => setTheme("light")}
-                      type="button"
-                    >
-                      <span className="theme-circle light-circle"></span>
-                      <span>Light</span>
-                    </button>
-
-                    <button
-                      className={`theme-option ${
-                        theme === "soft" ? "active" : ""
-                      }`}
-                      onClick={() => setTheme("soft")}
-                      type="button"
-                    >
-                      <span className="theme-circle soft-circle"></span>
-                      <span>Soft</span>
-                    </button>
-
-                    <button
-                      className={`theme-option ${
-                        theme === "dark" ? "active" : ""
-                      }`}
-                      onClick={() => setTheme("dark")}
-                      type="button"
-                    >
-                      <span className="theme-circle dark-circle"></span>
-                      <span>Dark</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="settings-divider"></div>
-
-                <div className="settings-section">
-                  <div className="settings-title">
-                    <span>◎</span>
-                    <span>Language</span>
-                  </div>
-
-                  <div className="language-options">
-                    <button
-                      className={`language-option ${
-                        language === "en" ? "active" : ""
-                      }`}
-                      onClick={() => setLanguage("en")}
-                      type="button"
-                    >
-                      <span>English</span>
-                      {language === "en" && <span>✓</span>}
-                    </button>
-
-                    <button
-                      className={`language-option ${
-                        language === "ar" ? "active" : ""
-                      }`}
-                      onClick={() => setLanguage("ar")}
-                      type="button"
-                    >
-                      <span>العربية</span>
-                      {language === "ar" && <span>✓</span>}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+        <div
+          className="landing-navigation"
+          ref={mobileMenuRef}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && showMobileMenu) {
+              setShowMobileMenu(false);
+              setShowSettings(false);
+              mobileMenuButtonRef.current?.focus();
+            }
+          }}
+        >
+          <button
+            ref={mobileMenuButtonRef}
+            className="mobile-menu-button"
+            type="button"
+            aria-label={showMobileMenu ? "Close navigation" : "Open navigation"}
+            aria-expanded={showMobileMenu}
+            aria-controls="landing-navigation-items"
+            onClick={() => {
+              setShowMobileMenu(!showMobileMenu);
+              setShowSettings(false);
+            }}
+          >
+            <span aria-hidden="true">{showMobileMenu ? "×" : "☰"}</span>
+          </button>
+          <div
+            id="landing-navigation-items"
+            className={`landing-navigation-items${showMobileMenu ? " is-open" : ""}`}
+          >
+          {renderSettings(false)}
 
           <button
             className="nav-signin"
-            onClick={() => setCurrentPage("login")}
+            onClick={() => {
+              setShowMobileMenu(false);
+              setShowSettings(false);
+              setCurrentPage("login");
+            }}
             type="button"
           >
             Sign In
@@ -224,6 +270,9 @@ if (window.location.pathname === "/history") {
           >
             Sign Up
           </button>
+          {renderSettings(true)}
+          </div>
+        </div>
       </Navbar>
 
       <main>
