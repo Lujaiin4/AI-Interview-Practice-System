@@ -84,6 +84,12 @@
   display: none;
 }
 
+@media (min-width: 651px) {
+  .landing-navigation {
+    transform: translateX(32px);
+  }
+}
+
 /* =========================
    Hero
 ========================= */
