@@ -11,7 +11,6 @@ import PerformancePage from "./PerformancePage.jsx";
 import HistoryPage from "./HistoryPage.jsx";
 import {
   SignupPage,
-  VerifyEmailPage,
   ForgotPasswordPage,
   ResetPasswordPage,
 } from "./AuthPages.jsx";
@@ -51,10 +50,6 @@ function App() {
 
   if (window.location.pathname === "/signup") {
     return <SignupPage />;
-  }
-
-  if (window.location.pathname === "/verify-email") {
-    return <VerifyEmailPage />;
   }
 
   if (window.location.pathname === "/forgot-password") {

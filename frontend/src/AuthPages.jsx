@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import "./AuthPages.css";
 import "./Login.css";
 import { API_BASE_URL } from "./api.js";
@@ -35,14 +35,11 @@ export function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [resending, setResending] = useState(false);
 
   const submitSignup = async (event) => {
     event.preventDefault();
     setError("");
-    setMessage("");
     setLoading(true);
 
     try {
@@ -55,7 +52,7 @@ export function SignupPage() {
       if (!response.ok) {
         throw new Error(data.detail || "Could not create your account.");
       }
-      setMessage(data.message || "Check your email to verify your account.");
+      window.location.href = "/login";
     } catch (submitError) {
       setError(submitError.message || "Could not create your account.");
     } finally {
@@ -63,102 +60,31 @@ export function SignupPage() {
     }
   };
 
-  const resendVerification = async () => {
-    setResending(true);
-    setError("");
-    try {
-      const response = await fetch(`${AUTH_API}/resend-verification`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.detail || "Could not resend the email.");
-      }
-      setMessage(data.message || "If the account needs verification, an email will be sent shortly.");
-    } catch (resendError) {
-      setError(resendError.message || "Could not resend the email.");
-    } finally {
-      setResending(false);
-    }
-  };
-
   return (
     <AuthShell
       eyebrow="CREATE YOUR ACCOUNT"
-      title={message ? "Check your email" : "Create account"}
-      description={message ? "Verify your email to activate your account." : "Create an account to start preparing for interviews."}
+      title="Create account"
+      description="Create an account to start preparing for interviews."
       footer={<span>Already registered? <a href="/login">Sign in</a></span>}
     >
-      <AuthFeedback error={error} success={message} />
-      {!message && (
-        <form onSubmit={submitSignup}>
-          <div className="login-field">
-            <label htmlFor="signup-name">Name</label>
-            <input id="signup-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required disabled={loading} />
-          </div>
-          <div className="login-field">
-            <label htmlFor="signup-email">Email</label>
-            <input id="signup-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={loading} />
-          </div>
-          <div className="login-field">
-            <label htmlFor="signup-password">Password</label>
-            <input id="signup-password" type="password" autoComplete="new-password" minLength="8" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={loading} />
-          </div>
-          <button className="login-submit primary-button" type="submit" disabled={loading}>
-            {loading ? "Creating account..." : "Create account"}
-          </button>
-        </form>
-      )}
-      {message && email && (
-        <button className="auth-text-button" type="button" onClick={resendVerification} disabled={resending}>
-          {resending ? "Sending..." : "Resend verification email"}
+      <AuthFeedback error={error} />
+      <form onSubmit={submitSignup}>
+        <div className="login-field">
+          <label htmlFor="signup-name">Name</label>
+          <input id="signup-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required disabled={loading} />
+        </div>
+        <div className="login-field">
+          <label htmlFor="signup-email">Email</label>
+          <input id="signup-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={loading} />
+        </div>
+        <div className="login-field">
+          <label htmlFor="signup-password">Password</label>
+          <input id="signup-password" type="password" autoComplete="new-password" minLength="8" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={loading} />
+        </div>
+        <button className="login-submit primary-button" type="submit" disabled={loading}>
+          {loading ? "Creating account..." : "Create account"}
         </button>
-      )}
-    </AuthShell>
-  );
-}
-
-export function VerifyEmailPage() {
-  const token = new URLSearchParams(window.location.search).get("token");
-  const [state, setState] = useState(() => token
-    ? { loading: true, error: "", message: "" }
-    : { loading: false, error: "This verification link is missing its token.", message: "" }
-  );
-  const requestStarted = useRef(false);
-
-  useEffect(() => {
-    if (requestStarted.current) return;
-    requestStarted.current = true;
-
-    if (!token) return;
-
-    fetch(`${AUTH_API}/verify-email`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
-    })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "This verification link is invalid or expired.");
-        setState({ loading: false, error: "", message: data.message || "Email verified successfully." });
-      })
-      .catch((verifyError) => {
-        setState({ loading: false, error: verifyError.message || "Could not verify this email.", message: "" });
-      });
-  }, [token]);
-
-  return (
-    <AuthShell
-      eyebrow="EMAIL VERIFICATION"
-      title={state.loading ? "Verifying email" : state.error ? "Verification failed" : "Email verified"}
-      description={state.loading ? "Please wait while we verify your email address." : state.error || state.message}
-      footer={<a href="/login">Go to sign in</a>}
-    >
-      {state.loading && <div className="auth-loading-indicator" aria-label="Loading" />}
-      {state.error && <p className="login-error" role="alert">{state.error}</p>}
-      {state.message && <p className="login-success" role="status">{state.message}</p>}
+      </form>
     </AuthShell>
   );
 }

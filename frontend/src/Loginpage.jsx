@@ -9,15 +9,12 @@ function Login({ onBack, onLoginSuccess }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-  const [verificationRequired, setVerificationRequired] = useState(false);
-  const [resendingVerification, setResendingVerification] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     setError("");
     setSuccess("");
-    setVerificationRequired(false);
     setLoading(true);
 
     try {
@@ -38,9 +35,6 @@ function Login({ onBack, onLoginSuccess }) {
       const data = await response.json();
 
       if (!response.ok) {
-        if (response.status === 403) {
-          setVerificationRequired(true);
-        }
         throw new Error(
           data.detail || "Invalid email or password"
         );
@@ -74,36 +68,6 @@ function Login({ onBack, onLoginSuccess }) {
       );
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleResendVerification = async () => {
-    setResendingVerification(true);
-    setError("");
-    setSuccess("");
-
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/auth/resend-verification`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email: email.trim() }),
-        }
-      );
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.detail || "Could not resend the verification email.");
-      }
-
-      setSuccess(data.message || "If the account needs verification, an email will be sent shortly.");
-    } catch (error) {
-      setError(error.message || "Could not resend the verification email.");
-    } finally {
-      setResendingVerification(false);
     }
   };
 
@@ -147,7 +111,6 @@ function Login({ onBack, onLoginSuccess }) {
                 setEmail(event.target.value);
                 setError("");
                 setSuccess("");
-                setVerificationRequired(false);
               }}
               required
               disabled={loading}
@@ -191,19 +154,6 @@ function Login({ onBack, onLoginSuccess }) {
             <p className="login-success">
               {success}
             </p>
-          )}
-
-          {verificationRequired && (
-            <div className="login-verification-prompt">
-              <p>Please verify your email before logging in.</p>
-              <button
-                type="button"
-                onClick={handleResendVerification}
-                disabled={resendingVerification || !email.trim()}
-              >
-                {resendingVerification ? "Sending..." : "Resend verification email"}
-              </button>
-            </div>
           )}
 
           {/* Sign in button */}

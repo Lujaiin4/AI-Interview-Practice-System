@@ -40,39 +40,6 @@
   text-decoration: underline;
 }
 
-.auth-text-button {
-  display: block;
-  margin: 0 auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #17394c;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.auth-text-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.auth-loading-indicator {
-  width: 28px;
-  height: 28px;
-  margin: 10px auto 0;
-  border: 3px solid rgba(24, 36, 51, 0.12);
-  border-top-color: #182433;
-  border-radius: 50%;
-  animation: auth-spin 0.7s linear infinite;
-}
-
-@keyframes auth-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @media (max-width: 600px) {
   .auth-card {
     padding-top: 30px;

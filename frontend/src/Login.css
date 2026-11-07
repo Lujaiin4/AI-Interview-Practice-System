@@ -360,35 +360,3 @@
 .login-forgot-row a:hover {
   text-decoration: underline;
 }
-
-.login-verification-prompt {
-  margin: -4px 0 15px;
-  padding: 12px 14px;
-  border: 1px solid rgba(143, 123, 184, 0.2);
-  border-radius: 9px;
-  background: rgba(231, 221, 255, 0.28);
-  color: #353445;
-  text-align: left;
-}
-
-.login-verification-prompt p {
-  margin: 0 0 7px;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.login-verification-prompt button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #17394c;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.login-verification-prompt button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
