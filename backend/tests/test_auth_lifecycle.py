@@ -43,6 +43,22 @@ class AuthLifecycleTests(unittest.TestCase):
     def user(self):
         return self.session.query(User).filter(User.email == self.signup_data.email).one()
 
+    def test_password_hash_and_verification(self):
+        test_password = "synthetic-password-for-test"
+        password_hash = auth_router.pwd_context.hash(test_password)
+
+        self.assertTrue(password_hash.startswith("$2b$"))
+        self.assertTrue(auth_router.pwd_context.verify(test_password, password_hash))
+        self.assertFalse(auth_router.pwd_context.verify("incorrect-password", password_hash))
+
+    def test_existing_bcrypt_hashes_remain_compatible(self):
+        legacy_hash = "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW"
+        for prefix in ("2a", "2b", "2y"):
+            password_hash = f"${prefix}${legacy_hash[4:]}"
+            with self.subTest(prefix=prefix):
+                self.assertTrue(auth_router.pwd_context.verify("U*U", password_hash))
+                self.assertFalse(auth_router.pwd_context.verify("incorrect-password", password_hash))
+
     def test_signup_without_smtp_creates_account_and_allows_login(self):
         with (
             patch.object(email_service, "SMTP_HOST", ""),
