@@ -41,7 +41,10 @@ FRONTEND_URL = os.getenv(
 
 
 # JWT authentication
-JWT_SECRET_KEY = "change-this-secret-key-later"
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+
+if not JWT_SECRET_KEY:
+    raise RuntimeError("JWT_SECRET_KEY is not configured.")
 JWT_ALGORITHM = "HS256"
 JWT_ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
