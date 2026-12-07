@@ -1,34 +1,65 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./PerformancePage.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
 import { API_BASE_URL } from "./api.js";
+import { useLanguage } from "./language-context.js";
+import { getRecommendationLabel } from "./recommendation.js";
+import LearningRecommendations from "./components/LearningRecommendations.jsx";
+import useLearningRecommendations from "./useLearningRecommendations.js";
 
 function PerformancePage() {
+  const { t } = useLanguage();
+  const translationRef = useRef(t);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [voiceFeedback, setVoiceFeedback] = useState([]);
+  const [voiceError, setVoiceError] = useState("");
 
   const interviewId = window.location.pathname.split("/").pop();
+  const learning = useLearningRecommendations(
+    interviewId,
+    Boolean(result?.answers?.some((answer) => answer.weaknesses?.length > 0))
+  );
+
+  useEffect(() => {
+    translationRef.current = t;
+  }, [t]);
 
   useEffect(() => {
     const fetchResult = async () => {
       try {
         const response = await fetch(
-          `${API_BASE_URL}/interview/${interviewId}/result`
+          `${API_BASE_URL}/interview/${interviewId}/result`,
+          { headers: localStorage.getItem("access_token")
+            ? { Authorization: `Bearer ${localStorage.getItem("access_token")}` }
+            : {} }
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.detail || "Failed to load performance details"
-          );
+          throw new Error(response.status === 401
+            ? translationRef.current("voice.signIn")
+            : translationRef.current("performance.loadFailed"));
         }
 
         setResult(data);
-      } catch (err) {
-        setError(err.message);
+        if (data.has_voice_answers) {
+          try {
+            const voiceResponse = await fetch(`${API_BASE_URL}/interview/${interviewId}/voice-feedback`, {
+              headers: { Authorization: `Bearer ${localStorage.getItem("access_token")}` },
+            });
+            if (!voiceResponse.ok) throw new Error("Voice feedback request failed");
+            const voiceData = await voiceResponse.json();
+            setVoiceFeedback(voiceData.feedback);
+          } catch {
+            setVoiceError(translationRef.current("voice.feedbackFailed"));
+          }
+        }
+      } catch (exception) {
+        setError(exception.message || translationRef.current("performance.loadFailed"));
       } finally {
         setLoading(false);
       }
@@ -37,13 +68,8 @@ function PerformancePage() {
     fetchResult();
   }, [interviewId]);
 
-  const formatRecommendation = (recommendation) => {
-    if (!recommendation) return "Not Available";
-
-    return recommendation
-      .replace(/_/g, " ")
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  };
+  const formatRecommendation = (recommendation) =>
+    getRecommendationLabel(recommendation, t, "recommendation.notAvailable");
 
   const getScoreClass = (score) => {
     if (score >= 90) return "score-excellent";
@@ -62,7 +88,7 @@ function PerformancePage() {
 
         <main className="performance-loading">
           <div className="performance-loader"></div>
-          <p>Loading your performance...</p>
+          <p>{t("performance.loading")}</p>
         </main>
       </div>
     );
@@ -87,10 +113,10 @@ function PerformancePage() {
             <div className="performance-error-icon">!</div>
 
             <p className="performance-error-label">
-              INTERVIEW REVIEW
+              {t("performance.eyebrow")}
             </p>
 
-            <h1>Unable to load performance</h1>
+            <h1>{t("performance.unable")}</h1>
 
             <p>{error}</p>
 
@@ -100,7 +126,7 @@ function PerformancePage() {
                 window.location.href = `/result/${interviewId}`;
               }}
             >
-              Back to Results
+              {t("common.backToResults")}
             </button>
           </div>
         </main>
@@ -136,27 +162,26 @@ function PerformancePage() {
             window.location.href = `/result/${interviewId}`;
           }}
         >
-          ← Back to Results
+          {t("common.backArrow")} {t("common.backToResults")}
         </button>
       </Navbar>
 
       <main className="performance-content">
         <header className="performance-header">
           <p className="performance-eyebrow">
-            INTERVIEW REVIEW
+            {t("performance.eyebrow")}
           </p>
 
-          <h1>Performance Breakdown</h1>
+          <h1>{t("performance.title")}</h1>
 
           <p>
-            Review your answers, AI feedback, and areas for
-            improvement.
+            {t("performance.description")}
           </p>
         </header>
 
         <section className="performance-summary design-card design-card-prominent">
           <div className="summary-score">
-            <p>OVERALL SCORE</p>
+            <p>{t("performance.score")}</p>
 
             <div className="summary-score-value">
               {overallScore}
@@ -167,7 +192,7 @@ function PerformancePage() {
           <div className="summary-divider"></div>
 
           <div className="summary-item">
-            <p>RECOMMENDATION</p>
+            <p>{t("performance.recommendation")}</p>
 
             <span className="recommendation-badge">
               {recommendation}
@@ -177,7 +202,7 @@ function PerformancePage() {
           <div className="summary-divider"></div>
 
           <div className="summary-item">
-            <p>QUESTIONS REVIEWED</p>
+            <p>{t("performance.reviewed")}</p>
 
             <strong>{answers.length}</strong>
           </div>
@@ -186,18 +211,20 @@ function PerformancePage() {
         <div className="performance-section-heading">
           <div>
             <p className="performance-section-eyebrow">
-              DETAILED ANALYSIS
+              {t("performance.analysis")}
             </p>
 
-            <h2>Answer Review</h2>
+            <h2>{t("performance.answerReview")}</h2>
           </div>
 
-          <span>{answers.length} questions</span>
+          <span>{answers.length} {t("common.questions")}</span>
         </div>
 
         <section className="questions-list">
+          {voiceError && <p className="voice-feedback-error" role="alert">{voiceError}</p>}
           {answers.map((item, index) => {
             const score = item.score ?? 0;
+            const voice = voiceFeedback.find((feedback) => feedback.question_id === item.question_id);
 
             return (
               <article
@@ -206,13 +233,13 @@ function PerformancePage() {
               >
                 <div className="performance-card-top">
                   <div className="question-number">
-                    <span>Q</span>
+                    <span>{t("common.shortQuestion")}</span>
                     {index + 1}
                   </div>
 
                   <div className="question-card-title">
-                    <p>INTERVIEW QUESTION</p>
-                    <span>Question {index + 1}</span>
+                    <p>{t("performance.questionLabel")}</p>
+                    <span>{t("common.question")} {index + 1}</span>
                   </div>
 
                   <div
@@ -235,16 +262,37 @@ function PerformancePage() {
                       A
                     </div>
 
-                    <h3>Your Answer</h3>
+                    <h3>{t("performance.yourAnswer")}</h3>
                   </div>
 
                   <div className="answer-box">
                     <p>
                       {item.answer_text ||
-                        "No answer provided."}
+                        t("performance.noAnswer")}
                     </p>
                   </div>
                 </div>
+
+                <div className="voice-feedback">
+                  <p><strong>{t("voice.accuracy")}:</strong>{" "}
+                    {item.accuracy || voice?.accuracy || t("performance.feedbackUnavailable")}
+                  </p>
+                  <p><strong>{t("voice.completeness")}:</strong>{" "}
+                    {item.completeness || voice?.completeness || t("performance.feedbackUnavailable")}
+                  </p>
+                </div>
+
+                {voice && (
+                  <div className="voice-feedback">
+                    <p><strong>{t("voice.fluency")}:</strong>{" "}
+                      {voice.fluency == null ? t("voice.fluencyUnavailable") : `${voice.fluency}/100`}
+                    </p>
+                    <p>{item.speech_gap_seconds == null
+                      ? t("voice.timingUnavailable")
+                      : `${t("voice.speechGap")} ${item.speech_gap_seconds} ${t("voice.seconds")}`}</p>
+                    <p className="voice-feedback-note">{t("voice.fluencyNote")}</p>
+                  </div>
+                )}
 
                 <div className="feedback-grid">
                   <div className="feedback-box strengths-box">
@@ -253,12 +301,12 @@ function PerformancePage() {
                         ✓
                       </div>
 
-                      <h3>Strengths</h3>
+                      <h3>{t("performance.strengths")}</h3>
                     </div>
 
                     {item.strengths?.length > 0 ? (
                       <ul>
-                        {item.strengths.map(
+                        {item.strengths.slice(0, 3).map(
                           (strength, strengthIndex) => (
                             <li key={strengthIndex}>
                               {strength}
@@ -268,7 +316,7 @@ function PerformancePage() {
                       </ul>
                     ) : (
                       <p className="empty-feedback">
-                        No strengths identified.
+                        {t("performance.noStrengths")}
                       </p>
                     )}
                   </div>
@@ -279,12 +327,12 @@ function PerformancePage() {
                         !
                       </div>
 
-                      <h3>Areas to Improve</h3>
+                      <h3>{t("performance.improvements")}</h3>
                     </div>
 
                     {item.weaknesses?.length > 0 ? (
                       <ul>
-                        {item.weaknesses.map(
+                        {item.weaknesses.slice(0, 3).map(
                           (weakness, weaknessIndex) => (
                             <li key={weaknessIndex}>
                               {weakness}
@@ -294,7 +342,7 @@ function PerformancePage() {
                       </ul>
                     ) : (
                       <p className="empty-feedback">
-                        No areas for improvement identified.
+                        {t("performance.noImprovements")}
                       </p>
                     )}
                   </div>
@@ -305,20 +353,24 @@ function PerformancePage() {
                     <div className="suggested-icon">✦</div>
 
                     <div>
-                      <p>AI SUGGESTION</p>
-                      <h3>Suggested Answer</h3>
+                      <p>{t("performance.aiSuggestion")}</p>
+                      <h3>{t("performance.suggestedAnswer")}</h3>
                     </div>
                   </div>
 
                   <p className="suggested-answer-text">
                     {item.suggested_answer ||
-                      "No suggested answer available."}
+                      t("performance.noSuggestion")}
                   </p>
                 </div>
               </article>
             );
           })}
         </section>
+
+        {answers.some((answer) => answer.weaknesses?.length > 0) && (
+          <LearningRecommendations learning={learning} />
+        )}
 
         <div className="finish-container">
           <button
@@ -327,7 +379,7 @@ function PerformancePage() {
               window.location.href = "/dashboard";
             }}
           >
-            Finish Interview
+            {t("interview.finish")}
             <span>→</span>
           </button>
         </div>

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import { useTheme } from "./theme-context.js";
+import { useLanguage } from "./language-context.js";
 import Login from "./Loginpage.jsx";
 import Dashboard from "./Dashboard.jsx";
 import InterviewSetup from "./InterviewSetup.jsx";
@@ -16,6 +18,8 @@ import {
 } from "./AuthPages.jsx";
 
 function App() {
+  const { theme, setTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [currentPage, setCurrentPage] = useState("home");
 
@@ -23,8 +27,6 @@ function App() {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const mobileMenuRef = useRef(null);
   const mobileMenuButtonRef = useRef(null);
-  const [theme, setTheme] = useState("light");
-  const [language, setLanguage] = useState("en");
 
   useEffect(() => {
     if (!showMobileMenu) return;
@@ -90,7 +92,7 @@ function App() {
             JSON.stringify(settings)
           );
 
-          alert("Interview setup saved successfully!");
+          alert(t("setup.saved"));
 
           // مؤقتًا يرجع للداشبورد بعد الحفظ
           // لاحقًا نربطه بصفحة المقابلة الفعلية
@@ -132,11 +134,11 @@ if (window.location.pathname === "/history") {
         className="settings-button"
         type="button"
         onClick={() => setShowSettings(!showSettings)}
-        aria-label="Settings"
+        aria-label={t("common.settings")}
         aria-expanded={showSettings}
       >
         <span aria-hidden="true">⚙</span>
-        {mobile && <span>Settings</span>}
+        {mobile && <span>{t("common.settings")}</span>}
       </button>
 
       {showSettings && (
@@ -144,35 +146,38 @@ if (window.location.pathname === "/history") {
           <div className="settings-section">
             <div className="settings-title">
               <span>◉</span>
-              <span>Theme</span>
+              <span>{t("common.theme")}</span>
             </div>
 
             <div className="theme-options">
               <button
                 className={`theme-option ${theme === "light" ? "active" : ""}`}
                 onClick={() => setTheme("light")}
+                aria-pressed={theme === "light"}
                 type="button"
               >
                 <span className="theme-circle light-circle"></span>
-                <span>Light</span>
+                <span>{t("common.light")}</span>
               </button>
 
               <button
                 className={`theme-option ${theme === "soft" ? "active" : ""}`}
                 onClick={() => setTheme("soft")}
+                aria-pressed={theme === "soft"}
                 type="button"
               >
                 <span className="theme-circle soft-circle"></span>
-                <span>Soft</span>
+                <span>{t("common.soft")}</span>
               </button>
 
               <button
                 className={`theme-option ${theme === "dark" ? "active" : ""}`}
                 onClick={() => setTheme("dark")}
+                aria-pressed={theme === "dark"}
                 type="button"
               >
                 <span className="theme-circle dark-circle"></span>
-                <span>Dark</span>
+                <span>{t("common.dark")}</span>
               </button>
             </div>
           </div>
@@ -182,7 +187,7 @@ if (window.location.pathname === "/history") {
           <div className="settings-section">
             <div className="settings-title">
               <span>◎</span>
-              <span>Language</span>
+              <span>{t("common.language")}</span>
             </div>
 
             <div className="language-options">
@@ -191,7 +196,7 @@ if (window.location.pathname === "/history") {
                 onClick={() => setLanguage("en")}
                 type="button"
               >
-                <span>English</span>
+                <span>{t("common.english")}</span>
                 {language === "en" && <span>✓</span>}
               </button>
 
@@ -200,7 +205,7 @@ if (window.location.pathname === "/history") {
                 onClick={() => setLanguage("ar")}
                 type="button"
               >
-                <span>العربية</span>
+                <span>{t("common.arabic")}</span>
                 {language === "ar" && <span>✓</span>}
               </button>
             </div>
@@ -216,7 +221,7 @@ if (window.location.pathname === "/history") {
       <div className="background-circle circle-two"></div>
       <div className="background-circle circle-three"></div>
 
-      <Navbar brand={<Brand onClick={goHome} />}>
+      <Navbar brand={<Brand onClick={goHome} />} showSettings={false}>
         <div
           className="landing-navigation"
           ref={mobileMenuRef}
@@ -232,7 +237,7 @@ if (window.location.pathname === "/history") {
             ref={mobileMenuButtonRef}
             className="mobile-menu-button"
             type="button"
-            aria-label={showMobileMenu ? "Close navigation" : "Open navigation"}
+            aria-label={t(showMobileMenu ? "landing.closeNavigation" : "landing.openNavigation")}
             aria-expanded={showMobileMenu}
             aria-controls="landing-navigation-items"
             onClick={() => {
@@ -257,7 +262,7 @@ if (window.location.pathname === "/history") {
             }}
             type="button"
           >
-            Sign In
+            {t("common.signIn")}
           </button>
 
           <button
@@ -268,7 +273,7 @@ if (window.location.pathname === "/history") {
             }}
             type="button"
           >
-            Sign Up
+            {t("common.signUp")}
           </button>
           {renderSettings(true)}
           </div>
@@ -278,19 +283,21 @@ if (window.location.pathname === "/history") {
       <main>
         <section className="hero">
           <p className="hero-label">
-            AI-POWERED INTERVIEW PRACTICE
+            {t("landing.eyebrow")}
           </p>
 
           <h1>
-            Practice smarter,
+            {t("landing.titleOne")}
             <br />
-            interview <em>better.</em>
+            {language === "ar"
+              ? t("landing.titleTwo").replace(/ $/, "\u00a0")
+              : t("landing.titleTwo")}<em>{t("landing.titleAccent")}</em>
           </h1>
 
           <p className="hero-description">
-            Sharpen your skills, build confidence, and get ready
+            {t("landing.descriptionOne")}
             <br />
-            for your next opportunity with AI-powered mock interviews.
+            {t("landing.descriptionTwo")}
           </p>
 
           <button
@@ -298,7 +305,7 @@ if (window.location.pathname === "/history") {
             onClick={openAuth}
             type="button"
           >
-            <span>Start Practicing</span>
+            <span>{t("landing.start")}</span>
             <span className="hero-arrow">→</span>
           </button>
         </section>
@@ -306,12 +313,12 @@ if (window.location.pathname === "/history") {
         <section className="features">
           <FeatureCard
             number="01"
-            title="Realistic Questions"
+            title={t("landing.featureOneTitle")}
             description={
               <>
-                Get AI-generated questions
+                {t("landing.featureOneTextOne")}
                 <br />
-                based on your field and level.
+                {t("landing.featureOneTextTwo")}
               </>
             }
             icon={
@@ -341,12 +348,12 @@ if (window.location.pathname === "/history") {
 
           <FeatureCard
             number="02"
-            title="Instant Feedback"
+            title={t("landing.featureTwoTitle")}
             description={
               <>
-                Receive detailed evaluation
+                {t("landing.featureTwoTextOne")}
                 <br />
-                and personalized suggestions.
+                {t("landing.featureTwoTextTwo")}
               </>
             }
             icon={
@@ -366,12 +373,12 @@ if (window.location.pathname === "/history") {
 
           <FeatureCard
             number="03"
-            title="Multiple Interview Types"
+            title={t("landing.featureThreeTitle")}
             description={
               <>
-                Practice technical, HR, or
+                {t("landing.featureThreeTextOne")}
                 <br />
-                CV-based interviews.
+                {t("landing.featureThreeTextTwo")}
               </>
             }
             icon={
@@ -385,12 +392,12 @@ if (window.location.pathname === "/history") {
 
           <FeatureCard
             number="04"
-            title="Track Your Progress"
+            title={t("landing.featureFourTitle")}
             description={
               <>
-                See your improvement
+                {t("landing.featureFourTextOne")}
                 <br />
-                over time.
+                {t("landing.featureFourTextTwo")}
               </>
             }
             icon={
@@ -405,44 +412,44 @@ if (window.location.pathname === "/history") {
 
         <section className="steps-section">
           <div className="steps-heading">
-            <p className="steps-label">HOW IT WORKS</p>
+            <p className="steps-label">{t("landing.stepsEyebrow")}</p>
 
             <h2>
-              From practice
+              {t("landing.stepsTitleOne")}
               <br />
-              to confidence.
+              {t("landing.stepsTitleTwo")}
             </h2>
           </div>
 
           <div className="steps-content">
             <Step
               number="1"
-              title="Create an Account"
-              description="Sign up and set up your profile."
+              title={t("landing.stepOneTitle")}
+              description={t("landing.stepOneText")}
             />
 
             <div className="step-line"></div>
 
             <Step
               number="2"
-              title="Choose Your Interview"
-              description="Select the type, field, and difficulty."
+              title={t("landing.stepTwoTitle")}
+              description={t("landing.stepTwoText")}
             />
 
             <div className="step-line"></div>
 
             <Step
               number="3"
-              title="Start Practicing"
-              description="Answer questions and get feedback."
+              title={t("landing.stepThreeTitle")}
+              description={t("landing.stepThreeText")}
             />
 
             <div className="step-line"></div>
 
             <Step
               number="4"
-              title="Track Your Progress"
-              description="Improve and ace your next interview."
+              title={t("landing.stepFourTitle")}
+              description={t("landing.stepFourText")}
             />
           </div>
         </section>
@@ -458,24 +465,25 @@ if (window.location.pathname === "/history") {
               className="modal-close"
               onClick={closeAuth}
               type="button"
+              aria-label={t("landing.modalClose")}
             >
               ×
             </button>
 
             <div className="modal-icon">✧</div>
 
-            <p className="modal-label">GET STARTED</p>
+            <p className="modal-label">{t("landing.modalEyebrow")}</p>
 
             <h2>
-              Your next interview
+              {t("landing.modalTitleOne")}
               <br />
-              <em>starts here.</em>
+              <em>{t("landing.modalTitleTwo")}</em>
             </h2>
 
             <p className="modal-description">
-              Practice with AI-powered interviews and
+              {t("landing.modalDescriptionOne")}
               <br />
-              build the confidence you need to succeed.
+              {t("landing.modalDescriptionTwo")}
             </p>
 
             <div className="modal-buttons">
@@ -487,7 +495,7 @@ if (window.location.pathname === "/history") {
                 }}
                 type="button"
               >
-                Sign In
+                {t("common.signIn")}
               </button>
 
               <button
@@ -498,7 +506,7 @@ if (window.location.pathname === "/history") {
                 }}
                 type="button"
               >
-                Sign Up
+                {t("common.signUp")}
               </button>
             </div>
           </div>

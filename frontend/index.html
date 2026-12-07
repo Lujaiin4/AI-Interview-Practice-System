@@ -1,10 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <script>
+      try {
+        const savedLanguage = localStorage.getItem("language");
+        const language = savedLanguage === "ar" ? "ar" : "en";
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+        document.documentElement.dataset.language = language;
+        const savedTheme = localStorage.getItem("theme");
+        document.documentElement.dataset.theme = ["light", "soft", "dark"].includes(savedTheme) ? savedTheme : "light";
+      } catch (error) {
+        console.warn("Could not read the saved theme.", error);
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <style>
+      html[data-theme="dark"] { background: #0e1420; color-scheme: dark; }
+      html[data-theme="soft"] { background: #f7edf0; color-scheme: light; }
+    </style>
+    <title>Interview Practice</title>
   </head>
   <body>
     <div id="root"></div>

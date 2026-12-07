@@ -1,0 +1,21 @@
+[data-theme="soft"] body,
+[data-theme="soft"] :is(.landing-page, .dashboard-page, .history-page, .setup-page, .login-page, .page-background, .page-background-soft) {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(246, 216, 207, 0.65), transparent 55%),
+    radial-gradient(ellipse at 84% 28%, rgba(239, 218, 240, 0.65), transparent 55%),
+    #f7edf0;
+}
+
+[data-theme="soft"] :is(.design-card, .feature-card, .dashboard-stat-card, .dashboard-interview-card, .dashboard-empty-card, .history-empty-card, .auth-modal, .settings-menu, .interview-error-card, .result-error-card, .performance-error-card) {
+  --design-card-background: rgba(255, 250, 250, 0.9);
+  --design-card-border: rgba(201, 168, 189, 0.38);
+  background: rgba(255, 250, 250, 0.9);
+  border-color: rgba(201, 168, 189, 0.38);
+}
+
+@media (max-width: 650px) {
+  [data-theme="soft"] .landing-navigation-items {
+    background: #fffafa;
+    border-color: rgba(201, 168, 189, 0.38);
+  }
+}

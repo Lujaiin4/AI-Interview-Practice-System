@@ -3,8 +3,10 @@ import "./InterviewSetup.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
 import { API_BASE_URL } from "./api.js";
+import { useLanguage } from "./language-context.js";
 
 function InterviewSetup({ onBack }) {
+  const { t } = useLanguage();
   const [interviewType, setInterviewType] = useState("technical");
   const [category, setCategory] = useState("computer-science");
   const [specialization, setSpecialization] = useState(
@@ -28,13 +30,13 @@ function InterviewSetup({ onBack }) {
 
   const handleUploadCv = async () => {
     if (!cvFile) {
-      setCvError("Choose a PDF or DOCX file first.");
+      setCvError(t("setup.chooseFileFirst"));
       return;
     }
 
     const extension = cvFile.name.split(".").pop()?.toLowerCase();
     if (extension !== "pdf" && extension !== "docx") {
-      setCvError("Only PDF and DOCX files are supported.");
+      setCvError(t("setup.fileType"));
       return;
     }
 
@@ -46,7 +48,7 @@ function InterviewSetup({ onBack }) {
     }
 
     if (!user?.user_id) {
-      setCvError("Sign in before uploading a CV.");
+      setCvError(t("setup.signInUpload"));
       return;
     }
 
@@ -70,22 +72,19 @@ function InterviewSetup({ onBack }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "CV upload failed. Please try again.");
+        throw new Error(t("setup.uploadFailed"));
       }
 
       if (!data.cv_id) {
-        throw new Error("The server did not return a CV ID. Please upload again.");
+        throw new Error(t("setup.missingCvId"));
       }
 
       setCvId(data.cv_id);
-      setCvSuccess(
-        data.message || "CV uploaded and processed successfully."
-      );
+      setCvSuccess(t("setup.uploadSuccess"));
     } catch (error) {
       setCvId(null);
-      setCvError(
-        error.message || "CV upload failed. Check your connection and try again."
-      );
+      const localMessage = [t("setup.uploadFailed"), t("setup.missingCvId")].includes(error.message);
+      setCvError(localMessage ? error.message : t("setup.uploadConnection"));
     } finally {
       setCvUploading(false);
     }
@@ -95,7 +94,7 @@ function InterviewSetup({ onBack }) {
     const isCvBased = interviewType === "cv_based";
 
     if (isCvBased && !cvId) {
-      setCvError("Upload your CV successfully before starting.");
+      setCvError(t("setup.uploadBeforeStart"));
       return;
     }
 
@@ -149,27 +148,26 @@ function InterviewSetup({ onBack }) {
           className="back-button secondary-button"
           onClick={onBack}
         >
-          ← Back to Dashboard
+          {t("common.backArrow")} {t("common.backToDashboard")}
         </button>
       </Navbar>
 
       <main className="setup-content">
         <div className="setup-heading">
           <p className="setup-eyebrow">
-            PERSONALIZE YOUR PRACTICE
+            {t("setup.personalize")}
           </p>
 
-          <h1>Set Up Your Interview</h1>
+          <h1>{t("setup.title")}</h1>
 
           <p>
-            Choose your interview preferences and practice in
-            a realistic interview environment.
+            {t("setup.description")}
           </p>
         </div>
 
         <section className="setup-card design-card">
           <div className="setup-section">
-            <h2>Interview Type</h2>
+            <h2>{t("setup.type")}</h2>
 
             <div className="setup-options setup-type-options">
               <button
@@ -185,9 +183,9 @@ function InterviewSetup({ onBack }) {
                 <span className="option-icon">💻</span>
 
                 <span>
-                  <strong>Technical</strong>
+                  <strong>{t("setup.technical")}</strong>
                   <small>
-                    Technical and coding questions
+                    {t("setup.technicalDescription")}
                   </small>
                 </span>
               </button>
@@ -205,9 +203,9 @@ function InterviewSetup({ onBack }) {
                 <span className="option-icon">🧠</span>
 
                 <span>
-                  <strong>Behavioral</strong>
+                  <strong>{t("setup.behavioral")}</strong>
                   <small>
-                    Experience and personality questions
+                    {t("setup.behavioralDescription")}
                   </small>
                 </span>
               </button>
@@ -225,9 +223,9 @@ function InterviewSetup({ onBack }) {
                 <span className="option-icon">🎯</span>
 
                 <span>
-                  <strong>Mixed</strong>
+                  <strong>{t("setup.mixed")}</strong>
                   <small>
-                    Technical and behavioral questions
+                    {t("setup.mixedDescription")}
                   </small>
                 </span>
               </button>
@@ -241,8 +239,8 @@ function InterviewSetup({ onBack }) {
                 <span className="option-icon">📄</span>
 
                 <span>
-                  <strong>CV-Based</strong>
-                  <small>Practice using your resume</small>
+                  <strong>{t("setup.cvBased")}</strong>
+                  <small>{t("setup.cvDescription")}</small>
                 </span>
               </button>
             </div>
@@ -252,9 +250,9 @@ function InterviewSetup({ onBack }) {
             <section className="cv-upload-section" aria-labelledby="cv-upload-heading">
               <div className="cv-upload-heading">
                 <div>
-                  <p className="cv-upload-eyebrow">PERSONALIZE YOUR INTERVIEW</p>
-                  <h2 id="cv-upload-heading">Upload your CV</h2>
-                  <p>We’ll extract the text to prepare your CV-based practice.</p>
+                  <p className="cv-upload-eyebrow">{t("setup.personalizeInterview")}</p>
+                  <h2 id="cv-upload-heading">{t("setup.uploadCvTitle")}</h2>
+                  <p>{t("setup.uploadCvDescription")}</p>
                 </div>
                 <span className="cv-upload-icon" aria-hidden="true">↑</span>
               </div>
@@ -262,8 +260,8 @@ function InterviewSetup({ onBack }) {
               <label className="cv-file-picker">
                 <span className="cv-file-picker-icon" aria-hidden="true">＋</span>
                 <span className="cv-file-picker-copy">
-                  <strong>{cvFile ? cvFile.name : "Choose a CV file"}</strong>
-                  <small>PDF or DOCX, up to 10 MB</small>
+                  <strong>{cvFile ? cvFile.name : t("setup.chooseCv")}</strong>
+                  <small>{t("setup.cvHint")}</small>
                 </span>
                 <input
                   type="file"
@@ -280,9 +278,9 @@ function InterviewSetup({ onBack }) {
                   onClick={handleUploadCv}
                   disabled={!cvFile || cvUploading}
                 >
-                  {cvUploading ? "Uploading and processing..." : cvId ? "Upload a different CV" : "Upload CV"}
+                  {cvUploading ? t("setup.processing") : cvId ? t("setup.uploadDifferent") : t("setup.upload")}
                 </button>
-                {cvUploading && <span className="cv-upload-spinner" aria-label="Uploading"></span>}
+                {cvUploading && <span className="cv-upload-spinner" aria-label={t("common.uploading")}></span>}
               </div>
 
               {cvError && (
@@ -301,11 +299,10 @@ function InterviewSetup({ onBack }) {
           <div className="setup-divider"></div>
 
           <div className="setup-section">
-            <h2>Answer Mode</h2>
+            <h2>{t("setup.answerMode")}</h2>
 
             <p className="section-description">
-              Choose how you want to answer the interview
-              questions.
+              {t("setup.startingAnswerModeDescription")}
             </p>
 
             <div className="setup-options">
@@ -322,9 +319,9 @@ function InterviewSetup({ onBack }) {
                 <span className="option-icon">⌨️</span>
 
                 <span>
-                  <strong>Text Interview</strong>
+                  <strong>{t("interview.textAnswer")}</strong>
                   <small>
-                    Read the question and type your answer
+                    {t("setup.textDescription")}
                   </small>
                 </span>
               </button>
@@ -342,10 +339,9 @@ function InterviewSetup({ onBack }) {
                 <span className="option-icon">🎙️</span>
 
                 <span>
-                  <strong>Voice Interview</strong>
+                  <strong>{t("interview.voiceAnswer")}</strong>
                   <small>
-                    Listen to the AI and answer using your
-                    voice
+                    {t("voice.setupDescription")}
                   </small>
                 </span>
               </button>
@@ -353,13 +349,10 @@ function InterviewSetup({ onBack }) {
 
             {answerMode === "voice" && (
               <div className="voice-notice">
-                <strong>Voice mode preview</strong>
+                <strong>{t("voice.setupTitle")}</strong>
 
                 <p>
-                  The AI will ask questions using voice,
-                  record your answer, convert it to text,
-                  and analyze your answer and speaking
-                  patterns.
+                  {t("voice.setupNotice")}
                 </p>
               </div>
             )}
@@ -368,7 +361,7 @@ function InterviewSetup({ onBack }) {
           <div className="setup-divider"></div>
 
           <div className="setup-section">
-            <h2>Field</h2>
+            <h2>{t("setup.field")}</h2>
 
             <select
               value={category}
@@ -378,25 +371,25 @@ function InterviewSetup({ onBack }) {
               className="setup-select"
             >
               <option value="computer-science">
-                Computer Science
+                {t("setup.computerScience")}
               </option>
 
               <option value="software-engineering">
-                Software Engineering
+                {t("setup.softwareEngineering")}
               </option>
 
               <option value="data-science">
-                Data Science
+                {t("setup.dataScience")}
               </option>
 
               <option value="cybersecurity">
-                Cybersecurity
+                {t("setup.cybersecurity")}
               </option>
             </select>
           </div>
 
           <div className="setup-section">
-            <h2>Specialization</h2>
+            <h2>{t("setup.specialization")}</h2>
 
             <select
               value={specialization}
@@ -406,37 +399,37 @@ function InterviewSetup({ onBack }) {
               className="setup-select"
             >
               <option value="">
-                Select a specialization
+                {t("setup.selectSpecialization")}
               </option>
 
               <option value="software_engineering">
-                Software Engineering
+                {t("setup.softwareEngineering")}
               </option>
 
               <option value="artificial_intelligence">
-                Artificial Intelligence
+                {t("setup.artificialIntelligence")}
               </option>
 
               <option value="cybersecurity">
-                Cybersecurity
+                {t("setup.cybersecurity")}
               </option>
 
               <option value="data_science">
-                Data Science
+                {t("setup.dataScience")}
               </option>
 
               <option value="web_development">
-                Web Development
+                {t("setup.webDevelopment")}
               </option>
 
               <option value="cloud_computing">
-                Cloud Computing
+                {t("setup.cloudComputing")}
               </option>
             </select>
           </div>
 
           <div className="setup-section">
-            <h2>Interview Length</h2>
+            <h2>{t("setup.length")}</h2>
 
             <div className="length-options">
               <button
@@ -447,8 +440,8 @@ function InterviewSetup({ onBack }) {
                 }
                 onClick={() => setLength("quick")}
               >
-                <strong>Quick</strong>
-                <span>5 questions</span>
+                <strong>{t("setup.quick")}</strong>
+                <span>{t("setup.fiveQuestions")}</span>
               </button>
 
               <button
@@ -461,8 +454,8 @@ function InterviewSetup({ onBack }) {
                   setLength("standard")
                 }
               >
-                <strong>Standard</strong>
-                <span>8 questions</span>
+                <strong>{t("setup.standard")}</strong>
+                <span>{t("setup.eightQuestions")}</span>
               </button>
 
               <button
@@ -475,8 +468,8 @@ function InterviewSetup({ onBack }) {
                   setLength("comprehensive")
                 }
               >
-                <strong>Comprehensive</strong>
-                <span>10 questions</span>
+                <strong>{t("setup.comprehensive")}</strong>
+                <span>{t("setup.tenQuestions")}</span>
               </button>
             </div>
           </div>
@@ -486,7 +479,7 @@ function InterviewSetup({ onBack }) {
             onClick={handleStartInterview}
             disabled={interviewType === "cv_based" && (!cvId || cvUploading)}
           >
-            Start Interview →
+            {t("setup.start")} →
           </button>
         </section>
       </main>

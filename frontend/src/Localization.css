@@ -1,0 +1,249 @@
+@import url("https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap");
+
+.shared-settings .settings-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.auth-settings {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 40;
+}
+
+html[dir="rtl"] .auth-settings {
+  right: auto;
+  left: 24px;
+}
+
+html[lang="ar"] * {
+  font-family: "Alexandria", Arial, sans-serif;
+}
+
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] em,
+html[lang="ar"] .site-brand,
+html[lang="ar"] .feature-card h3,
+html[lang="ar"] .steps-heading h2,
+html[lang="ar"] .dashboard-welcome h1,
+html[lang="ar"] .dashboard-welcome h1 em,
+html[lang="ar"] .auth-modal h2,
+html[lang="ar"] .auth-modal h2 em {
+  font-family: "Alexandria", Arial, sans-serif;
+}
+
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] .hero-label,
+html[lang="ar"] .steps-label,
+html[lang="ar"] .dashboard-label,
+html[lang="ar"] .eyebrow {
+  letter-spacing: normal;
+}
+
+html[dir="rtl"] body {
+  text-align: start;
+}
+
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="password"],
+html[dir="rtl"] textarea,
+html[dir="rtl"] .cv-file-picker-copy strong,
+html[dir="rtl"] code,
+html[dir="rtl"] pre,
+[dir="ltr"] {
+  unicode-bidi: plaintext;
+}
+
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="password"] {
+  direction: ltr;
+  text-align: left;
+}
+
+html[dir="rtl"] .login-password-input {
+  direction: ltr;
+}
+
+html[dir="rtl"] .login-password-toggle {
+  right: auto;
+  left: 0;
+}
+
+html[dir="rtl"] .login-password-input input {
+  padding-right: 14px;
+  padding-left: 50px;
+}
+
+html[dir="rtl"] .settings-menu,
+html[dir="rtl"] .dashboard-settings-menu,
+html[dir="rtl"] .profile-panel {
+  right: auto;
+  left: 0;
+  text-align: start;
+}
+
+html[dir="rtl"] .modal-close {
+  right: auto;
+  left: 18px;
+}
+
+html[dir="rtl"] .landing-navigation {
+  transform: none;
+}
+
+html[dir="rtl"] .steps-content,
+html[dir="rtl"] .login-back,
+html[dir="rtl"] .back-button,
+html[dir="rtl"] .history-back-button,
+html[dir="rtl"] .interview-back-button,
+html[dir="rtl"] .result-back-button,
+html[dir="rtl"] .performance-back-button {
+  direction: rtl;
+}
+
+html[dir="rtl"] .hero-arrow,
+html[dir="rtl"] .dashboard-arrow,
+html[dir="rtl"] .submit-arrow,
+html[dir="rtl"] .history-results-button span,
+html[dir="rtl"] .dashboard-card-button span,
+html[dir="rtl"] .performance-button span,
+html[dir="rtl"] .finish-button span,
+html[dir="rtl"] .profile-links a span,
+html[dir="rtl"] .login-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .profile-panel,
+html[dir="rtl"] .profile-trigger,
+html[dir="rtl"] .dashboard-settings-menu,
+html[dir="rtl"] .settings-menu,
+html[dir="rtl"] .login-card,
+html[dir="rtl"] .setup-section,
+html[dir="rtl"] .interview-card,
+html[dir="rtl"] .result-content,
+html[dir="rtl"] .performance-content,
+html[dir="rtl"] .history-main {
+  text-align: start;
+}
+
+html[dir="rtl"] .result-content header,
+html[dir="rtl"] .performance-header,
+html[dir="rtl"] .interview-loading-content,
+html[dir="rtl"] .result-loading-content,
+html[dir="rtl"] .performance-loading,
+html[dir="rtl"] .setup-heading,
+html[dir="rtl"] .history-header,
+html[dir="rtl"] .interview-heading,
+html[dir="rtl"] .result-score,
+html[dir="rtl"] .login-header {
+  text-align: center;
+}
+
+html[dir="rtl"] .language-option,
+html[dir="rtl"] .step,
+html[dir="rtl"] .login-error,
+html[dir="rtl"] .login-success,
+html[dir="rtl"] .setup-option,
+html[dir="rtl"] .result-stats {
+  text-align: start;
+}
+
+html[dir="rtl"] .landing-navigation-items {
+  right: auto;
+  left: 0;
+}
+
+html[dir="rtl"] .step-number {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+html[dir="rtl"] .feedback-box li {
+  padding-left: 0;
+  padding-right: 17px;
+}
+
+html[dir="rtl"] .feedback-box li::before {
+  left: auto;
+  right: 0;
+}
+
+html[dir="rtl"] .question-text,
+html[dir="rtl"] .answer-box,
+html[dir="rtl"] .feedback-box,
+html[dir="rtl"] .suggested-answer-text,
+html[dir="rtl"] .dashboard-history-card p,
+html[dir="rtl"] .history-card-status,
+html[dir="rtl"] .recommendation-badge,
+html[dir="rtl"] .site-user-name {
+  unicode-bidi: plaintext;
+}
+
+html[dir="rtl"] .setup-select {
+  background-position: left 18px center;
+  padding-inline: 18px 46px;
+}
+
+html[dir="rtl"] .performance-card .question-number,
+html[dir="rtl"] .result-stat-icon {
+  direction: ltr;
+}
+
+html[dir="rtl"] .page-circle-left,
+html[dir="rtl"] .interview-circle-one,
+html[dir="rtl"] .result-circle-one,
+html[dir="rtl"] .performance-circle-one,
+html[dir="rtl"] .dashboard-bg-two {
+  left: auto;
+  right: -250px;
+}
+
+html[dir="rtl"] .page-circle-right,
+html[dir="rtl"] .interview-circle-two,
+html[dir="rtl"] .result-circle-two,
+html[dir="rtl"] .performance-circle-two,
+html[dir="rtl"] .dashboard-bg-one {
+  right: auto;
+  left: -230px;
+}
+
+@media (max-width: 650px) {
+  .shared-settings .settings-menu {
+    position: fixed;
+    top: 75px;
+    right: 12px;
+    left: auto;
+    width: min(270px, calc(100% - 24px));
+  }
+
+  .auth-settings {
+    top: 16px;
+    right: 16px;
+  }
+
+  html[dir="rtl"] .auth-settings {
+    right: auto;
+    left: 16px;
+  }
+
+  html[dir="rtl"] .shared-settings .settings-menu {
+    right: auto;
+    left: 12px;
+  }
+
+  html[dir="rtl"] .settings-menu,
+  html[dir="rtl"] .dashboard-settings-menu,
+  html[dir="rtl"] .profile-panel {
+    left: 0;
+  }
+}

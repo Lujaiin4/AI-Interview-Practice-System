@@ -42,6 +42,9 @@ class FakeQuery:
     def order_by(self, *_args, **_kwargs):
         return self
 
+    def with_for_update(self):
+        return self
+
     def first(self):
         if self.entity is User:
             return self.db.user
@@ -292,7 +295,7 @@ class CVInterviewAIContextTests(unittest.TestCase):
                 captured["prompt"] = input
                 return SimpleNamespace(
                     output_text=(
-                        '{"score": 82, "strengths": ["Clear"], '
+                        '{"score": 82, "accuracy": "Correct", "completeness": "Complete", "strengths": ["Clear"], '
                         '"weaknesses": [], "suggested_answer": "Supported answer."}'
                     )
                 )
@@ -331,6 +334,8 @@ class CVInterviewAIContextTests(unittest.TestCase):
             "evaluate_cv_interview_answer",
             return_value={
                 "score": 88.0,
+                "accuracy": "Correct",
+                "completeness": "Complete",
                 "strengths": ["Relevant"],
                 "weaknesses": [],
                 "suggested_answer": "Supported response.",
@@ -341,6 +346,7 @@ class CVInterviewAIContextTests(unittest.TestCase):
                 data=SubmitAnswerRequest(
                     question_id=901,
                     answer_text="It used Python and FastAPI.",
+                    language="ar",
                 ),
                 db=db,
             )
@@ -350,6 +356,7 @@ class CVInterviewAIContextTests(unittest.TestCase):
             answer="It used Python and FastAPI.",
             cv_text=CV_TEXT,
             difficulty="intermediate",
+            language="ar",
         )
 
     @staticmethod

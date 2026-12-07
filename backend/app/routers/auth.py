@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import FRONTEND_URL
+from app.core.security import create_access_token
 from app.db.database import get_db
 from app.db.models import User
 from app.schemas.auth import (
@@ -102,6 +103,8 @@ def login(
         "user_id": user.id,
         "name": user.name,
         "email": user.email,
+        "access_token": create_access_token(user.id),
+        "token_type": "bearer",
     }
 
 

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Alexandria Hero ExtraBold";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/alexandria/v6/UMBCrPdDqW66y0Y2usFeQCH18mulUxBvI9p7SZbFFp4xRg.woff2") format("woff2");
+}
+
 /* =========================
    Landing Page
 ========================= */
@@ -141,6 +149,19 @@
   font-weight: 400;
   font-style: italic;
   letter-spacing: -2px;
+}
+
+html[lang="ar"] .landing-page .hero h1 {
+  line-height: 1.35;
+  word-spacing: normal;
+  text-wrap: balance;
+}
+
+html[lang="ar"] .landing-page .hero h1 em {
+  font-family: "Alexandria Hero ExtraBold", "Alexandria", Arial, sans-serif;
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: normal;
 }
 
 .hero-description {

@@ -9,10 +9,13 @@ Handles:
 """
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
+from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
+from app.core.security import bearer, get_current_user
 from app.db.database import get_db
-from app.db.models import CV, Interview, Question, Answer
+from app.db.models import CV, Interview, Question, Answer, VoiceAnswerFeedback
 from app.schemas.interview import (
     StartInterviewRequest,
     StartInterviewResponse,
@@ -332,6 +335,15 @@ def submit_answer(
     data: SubmitAnswerRequest,
     db: Session = Depends(get_db),
 ):
+    return save_answer(interview_id, data, db)
+
+
+def save_answer(
+    interview_id: int,
+    data: SubmitAnswerRequest,
+    db: Session,
+    voice_feedback: dict | None = None,
+):
     """
     Submit an answer, evaluate it using AI,
     save the evaluation, and calculate the
@@ -358,6 +370,7 @@ def submit_answer(
             Question.id == data.question_id,
             Question.interview_id == interview_id,
         )
+        .with_for_update()
         .first()
     )
 
@@ -417,6 +430,7 @@ def submit_answer(
                 answer=answer_text,
                 cv_text=cv.extracted_text,
                 difficulty=interview.difficulty,
+                language=data.language,
             )
         else:
             evaluation = evaluate_interview_answer(
@@ -429,6 +443,7 @@ def submit_answer(
                 ),
                 specialization=interview.specialization,
                 difficulty=interview.difficulty,
+                language=data.language,
             )
 
     except HTTPException:
@@ -450,12 +465,27 @@ def submit_answer(
         question_id=data.question_id,
         answer_text=answer_text,
         score=evaluation["score"],
-        strengths=evaluation["strengths"],
+        strengths={
+            "version": 1,
+            "items": evaluation["strengths"],
+            "accuracy": evaluation["accuracy"],
+            "completeness": evaluation["completeness"],
+            "speech_gap_seconds": voice_feedback["longest_gap"] if voice_feedback is not None else None,
+        },
         weaknesses=evaluation["weaknesses"],
         suggested_answer=evaluation["suggested_answer"],
     )
 
     db.add(answer)
+    if voice_feedback is not None:
+        db.flush()
+        db.add(VoiceAnswerFeedback(
+            answer_id=answer.id,
+            language=voice_feedback["language"],
+            fluency=voice_feedback["fluency"],
+            accuracy=evaluation["accuracy"],
+            completeness=evaluation["completeness"],
+        ))
     db.commit()
     db.refresh(answer)
 
@@ -543,6 +573,7 @@ def submit_answer(
 def get_interview_result(
     interview_id: int,
     db: Session = Depends(get_db),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
 ):
     """Get the result of an interview."""
 
@@ -557,6 +588,20 @@ def get_interview_result(
             status_code=404,
             detail="Interview not found",
         )
+
+    has_voice = False
+    if inspect(db.get_bind()).has_table("voice_answer_feedback"):
+        has_voice = (
+            db.query(VoiceAnswerFeedback.answer_id)
+            .join(Answer, Answer.id == VoiceAnswerFeedback.answer_id)
+            .join(Question, Question.id == Answer.question_id)
+            .filter(Question.interview_id == interview_id)
+            .first()
+        )
+        if has_voice:
+            user = get_current_user(credentials, db)
+            if interview.user_id != user.id:
+                raise HTTPException(status_code=404, detail="Interview not found")
 
     answers = (
         db.query(Answer, Question)
@@ -576,13 +621,20 @@ def get_interview_result(
         "overall_score": interview.overall_score,
         "recommendation": interview.recommendation,
         "created_at": interview.created_at,
+        "has_voice_answers": bool(has_voice),
         "answers": [
             {
                 "question_id": question.id,
                 "question": question.question_text,
                 "answer_text": answer.answer_text,
                 "score": answer.score,
-                "strengths": answer.strengths or [],
+                "strengths": (
+                    answer.strengths.get("items", [])
+                    if isinstance(answer.strengths, dict) else answer.strengths or []
+                ),
+                "accuracy": answer.strengths.get("accuracy") if isinstance(answer.strengths, dict) else None,
+                "completeness": answer.strengths.get("completeness") if isinstance(answer.strengths, dict) else None,
+                "speech_gap_seconds": answer.strengths.get("speech_gap_seconds") if isinstance(answer.strengths, dict) else None,
                 "weaknesses": answer.weaknesses or [],
                 "suggested_answer": answer.suggested_answer,
             }

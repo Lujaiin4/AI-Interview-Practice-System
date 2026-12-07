@@ -601,6 +601,83 @@
    Suggested Answer
 ========================= */
 
+.learning-section {
+  margin: 24px 0;
+  color: var(--color-text);
+  text-align: start;
+}
+
+.learning-section > h3 {
+  margin: 0 0 14px;
+  font-size: 19px;
+}
+
+.learning-card {
+  margin-top: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.learning-card h4,
+.learning-card h5 {
+  margin: 0 0 8px;
+  color: var(--color-text);
+}
+
+.learning-card h4 {
+  font-size: 16px;
+}
+
+.learning-card h5 {
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.learning-card p,
+.learning-card li {
+  margin: 0;
+  color: var(--color-text-soft);
+  line-height: 1.65;
+}
+
+.learning-card ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.learning-courses li {
+  margin-bottom: 10px;
+}
+
+.learning-card .learning-price-note {
+  font-size: 12px;
+}
+
+.learning-courses li span {
+  display: inline-block;
+  margin-inline-start: 8px;
+}
+
+.learning-section a {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.learning-price {
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.learning-retry {
+  margin-top: 10px;
+}
+
 .suggested-answer {
   padding: 20px;
 
@@ -996,4 +1073,26 @@
   .question-text h3 {
     font-size: 17px;
   }
+}
+.voice-feedback {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--color-border, #dcd9e2);
+  border-radius: 14px;
+}
+
+.voice-feedback h3 {
+  margin: 0 0 12px;
+}
+
+.voice-feedback p {
+  margin: 8px 0;
+}
+
+.voice-feedback-note {
+  font-size: 0.85rem;
+}
+
+.voice-feedback-error {
+  color: #b42318;
 }

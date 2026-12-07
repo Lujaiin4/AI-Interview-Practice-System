@@ -15,6 +15,7 @@ from sqlalchemy import (
     Text,
     JSON,
     ForeignKey,
+    UniqueConstraint,
     text,
     true,
 )
@@ -166,3 +167,40 @@ class Answer(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     question = relationship("Question", back_populates="answer")
+
+
+class VoiceAnswerFeedback(Base):
+    """Audio-based and content-specific feedback for a submitted answer."""
+
+    __tablename__ = "voice_answer_feedback"
+
+    answer_id = Column(Integer, ForeignKey("answers.id"), primary_key=True)
+    language = Column(String(5), nullable=False)
+    accuracy = Column(Text, nullable=False)
+    completeness = Column(Text, nullable=False)
+    fluency = Column(Float, nullable=True)
+
+
+class LearningRecommendation(Base):
+    """Stored learning guidance for an interview and language."""
+
+    __tablename__ = "learning_recommendations"
+    __table_args__ = (
+        UniqueConstraint("interview_id", "language"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    interview_id = Column(Integer, ForeignKey("interviews.id"), nullable=False)
+    language = Column(String(2), nullable=False)
+    status = Column(String(16), nullable=False)
+    content = Column(JSON, nullable=True)
+    retry_after = Column(DateTime(timezone=True), nullable=True)
+
+
+class LearningGenerationQuota(Base):
+    """Shared generation cooldown for a user."""
+
+    __tablename__ = "learning_generation_quotas"
+
+    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    next_allowed_at = Column(DateTime(timezone=True), nullable=False)

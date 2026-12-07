@@ -285,6 +285,46 @@
   margin-bottom: 20px;
 }
 
+.answer-language-hint {
+  margin: 0 0 12px;
+  color: var(--color-text-soft, #77748a);
+  font-size: 13px;
+}
+
+.voice-recorder {
+  display: grid;
+  gap: 12px;
+}
+
+.voice-recorder p {
+  margin: 0;
+  color: inherit;
+}
+
+.voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.voice-actions button {
+  padding: 10px 16px;
+  border: 1px solid var(--color-deep-accent);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.voice-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.voice-recorder audio {
+  width: min(100%, 440px);
+}
+
 .answer-header {
   display: flex;
   align-items: center;

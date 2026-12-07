@@ -13,7 +13,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import APP_NAME, APP_VERSION
-from app.routers import auth, dashboard, interview, cv, history
+from app.core.voice_upload_limit import VoiceUploadLimitMiddleware
+from app.routers import auth, dashboard, interview, cv, history, learning, voice
 
 # Create the FastAPI application instance.
 # Title and version are pulled from config.py so there's one
@@ -23,6 +24,8 @@ app = FastAPI(
     description="Backend API for the AI Interview Practice System graduation project",
     version=APP_VERSION,
 )
+
+app.add_middleware(VoiceUploadLimitMiddleware)
 
 # Allow the React frontend (running on a different port during development)
 # to send requests to this backend.
@@ -39,6 +42,8 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 app.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])
 app.include_router(interview.router, prefix="/interview", tags=["Interview"])
+app.include_router(learning.router, prefix="/interview", tags=["Learning recommendations"])
+app.include_router(voice.router, prefix="/interview", tags=["Voice answers"])
 app.include_router(cv.router, prefix="/interview/cv", tags=["CV"])
 app.include_router(history.router, prefix="/history", tags=["History"])
 

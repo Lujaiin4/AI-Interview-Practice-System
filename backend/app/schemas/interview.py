@@ -7,7 +7,7 @@ submit answers, and return interview results.
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel
 
@@ -80,6 +80,7 @@ class SubmitAnswerRequest(BaseModel):
 
     question_id: int
     answer_text: str
+    language: Literal["ar", "en"] | None = None
 
 
 class SubmitAnswerResponse(BaseModel):

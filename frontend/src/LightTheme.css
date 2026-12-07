@@ -1,0 +1,36 @@
+[data-theme="light"] body,
+[data-theme="light"] :is(.landing-page, .dashboard-page, .history-page, .setup-page, .login-page, .page-background, .page-background-soft) {
+  background: #ffffff;
+}
+
+[data-theme="light"] :is(.page-circle, .dashboard-bg-one, .dashboard-bg-two, .interview-circle-one, .interview-circle-two, .performance-circle-one, .performance-circle-two, .result-circle-one, .result-circle-two) {
+  background: #f5f7fa;
+}
+
+[data-theme="light"] :is(.design-card, .feature-card, .dashboard-stat-card, .auth-modal, .settings-menu, .interview-error-card, .result-error-card, .performance-error-card) {
+  --design-card-background: #ffffff;
+  --design-card-border: #dce2e9;
+  background: #ffffff;
+  border-color: #dce2e9;
+}
+
+[data-theme="light"] :is(.dashboard-interview-card, .dashboard-empty-card, .history-empty-card, .question-section, .answer-box, .result-stat, .result-next-step, .suggested-answer) {
+  background: #f5f7fa;
+  border-color: #dce2e9;
+}
+
+[data-theme="light"] :is(.setup-option:not(.selected), .length-options button:not(.length-selected), .cv-file-picker, .setup-select:not(:focus):not(:disabled), .setup-input:not(:focus):not(:disabled), .login-field input:not(:focus):not(:disabled), .answer-section textarea:not(:focus):not(:disabled)) {
+  background: #f5f7fa;
+  border-color: #cbd4df;
+}
+
+[data-theme="light"] :is(.setup-option:not(.selected):hover, .cv-file-picker:hover) {
+  background: #ffffff;
+}
+
+@media (max-width: 650px) {
+  [data-theme="light"] .landing-navigation-items {
+    background: #ffffff;
+    border-color: #dce2e9;
+  }
+}

@@ -1,10 +1,14 @@
 import { useState } from "react";
 import "./Login.css";
 import { API_BASE_URL } from "./api.js";
+import { useLanguage } from "./language-context.js";
+import SettingsDropdown from "./components/SettingsDropdown.jsx";
 
-function Login({ onBack, onLoginSuccess }) {
+function Login({ onBack }) {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -35,12 +39,11 @@ function Login({ onBack, onLoginSuccess }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.detail || "Invalid email or password"
-        );
+        throw new Error(t("auth.invalidCredentials"));
       }
 
       // Save logged-in user
+      localStorage.setItem("access_token", data.access_token);
       localStorage.setItem(
         "user",
         JSON.stringify({
@@ -50,10 +53,8 @@ function Login({ onBack, onLoginSuccess }) {
         })
       );
 
-      console.log("Login successful:", data);
-
       // Show success message
-      setSuccess("Login successful!");
+      setSuccess(t("auth.success"));
 
      setTimeout(() => {
      window.location.href = "/dashboard";
@@ -63,8 +64,9 @@ function Login({ onBack, onLoginSuccess }) {
       console.error("Login error:", error);
 
       setError(
-        error.message ||
-          "Something went wrong. Please try again."
+        error.message === t("auth.invalidCredentials")
+          ? t("auth.invalidCredentials")
+          : t("auth.genericError")
       );
     } finally {
       setLoading(false);
@@ -73,6 +75,7 @@ function Login({ onBack, onLoginSuccess }) {
 
   return (
     <div className="login-page">
+      <SettingsDropdown className="auth-settings" />
       <div className="login-card design-card">
 
         {/* Back button */}
@@ -81,15 +84,15 @@ function Login({ onBack, onLoginSuccess }) {
           onClick={onBack}
           type="button"
         >
-          ← Back
+          {t("common.backArrow")} {t("common.back")}
         </button>
 
         {/* Header */}
         <div className="login-header">
-          <h1>Sign In</h1>
+          <h1>{t("common.signIn")}</h1>
 
           <p>
-            Sign in to continue your interview practice.
+            {t("auth.signInDescription")}
           </p>
         </div>
 
@@ -99,13 +102,13 @@ function Login({ onBack, onLoginSuccess }) {
           {/* Email */}
           <div className="login-field">
             <label htmlFor="email">
-              Email
+              {t("auth.email")}
             </label>
 
             <input
               id="email"
               type="email"
-              placeholder="Enter your email"
+              placeholder={t("auth.emailPlaceholder")}
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value);
@@ -120,26 +123,50 @@ function Login({ onBack, onLoginSuccess }) {
           {/* Password */}
           <div className="login-field">
             <label htmlFor="password">
-              Password
+              {t("auth.password")}
             </label>
 
-            <input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setError("");
-                setSuccess("");
-              }}
-              required
-              disabled={loading}
-            />
+            <div className="login-password-input">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder={t("auth.passwordPlaceholder")}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                  setSuccess("");
+                }}
+                required
+                disabled={loading}
+              />
+              <button
+                className="login-password-toggle"
+                type="button"
+                aria-label={t(showPassword ? "auth.hidePassword" : "auth.showPassword")}
+                aria-controls="password"
+                onClick={() => setShowPassword((visible) => !visible)}
+                disabled={loading}
+              >
+                {showPassword ? (
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 2l20 20" />
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                    <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.5 0 9.3 4.4 10 7a10.5 10.5 0 0 1-3 4.3" />
+                    <path d="M6.6 6.6A11.1 11.1 0 0 0 2 12c.7 2.6 4.5 7 10 7 1.5 0 2.9-.3 4.1-.9" />
+                  </svg>
+                ) : (
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="login-forgot-row">
-            <a href="/forgot-password">Forgot password?</a>
+            <a href="/forgot-password">{t("auth.forgotPassword")}</a>
           </div>
 
           {/* Error message */}
@@ -163,7 +190,7 @@ function Login({ onBack, onLoginSuccess }) {
             disabled={loading}
           >
             <span>
-              {loading ? "Signing In..." : "Sign In"}
+              {loading ? t("auth.signingIn") : t("common.signIn")}
             </span>
 
             {!loading && (
@@ -176,14 +203,14 @@ function Login({ onBack, onLoginSuccess }) {
 
         {/* Sign up */}
         <p className="login-signup-text">
-          Don't have an account?{" "}
+          {t("auth.noAccount")}{" "}
           <button
             type="button"
             onClick={() => {
               window.location.href = "/signup";
             }}
           >
-            Sign Up
+            {t("common.signUp")}
           </button>
         </p>
 

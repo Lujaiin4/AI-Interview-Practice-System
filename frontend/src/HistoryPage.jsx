@@ -2,12 +2,17 @@ import { useEffect, useState } from "react";
 import "./HistoryPage.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import ProfileDropdown from "./components/ProfileDropdown.jsx";
 import { API_BASE_URL } from "./api.js";
+import { useLanguage } from "./language-context.js";
+import { getRecommendationLabel } from "./recommendation.js";
 
 function HistoryPage() {
+  const { t } = useLanguage();
   const [user, setUser] = useState(null);
   const [interviews, setInterviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [interviewsError, setInterviewsError] = useState(false);
 
   useEffect(() => {
     window.history.scrollRestoration = "manual";
@@ -31,13 +36,18 @@ function HistoryPage() {
     fetch(
       `${API_BASE_URL}/interview/user/${parsedUser.user_id}`
     )
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) throw new Error(`Interview request failed (${response.status})`);
+        return response.json();
+      })
       .then((data) => {
-        setInterviews(Array.isArray(data) ? data : []);
+        if (!Array.isArray(data)) throw new Error("Invalid interview response");
+        setInterviews(data);
         console.log("HISTORY DATA:", data);
       })
       .catch((error) => {
         console.error("Failed to load interview history:", error);
+        setInterviewsError(true);
       })
       .finally(() => {
         setLoading(false);
@@ -56,23 +66,7 @@ function HistoryPage() {
           />
         }
       >
-        <div className="history-user site-user">
-          <div className="history-avatar site-user-avatar">
-            {user?.name
-              ? user.name.charAt(0).toUpperCase()
-              : "U"}
-          </div>
-
-          <div className="history-user-info site-user-info">
-            <span className="history-user-name site-user-name">
-              {user?.name || "User"}
-            </span>
-
-            <span className="history-user-label site-user-label">
-              Candidate
-            </span>
-          </div>
-        </div>
+        <ProfileDropdown user={user} interviews={interviews} loading={loading} error={interviewsError} />
       </Navbar>
 
       <main className="history-main">
@@ -83,31 +77,36 @@ function HistoryPage() {
             window.location.href = "/dashboard";
           }}
         >
-          ← Back to Dashboard
+          {t("common.backArrow")} {t("common.backToDashboard")}
         </button>
 
         <section className="history-header">
-          <p className="history-label">HISTORY</p>
+          <p className="history-label">{t("common.history")}</p>
 
-          <h1>Interview History</h1>
+          <h1>{t("history.title")}</h1>
 
           <p className="history-subtitle">
-            Review all your previous interview attempts and results.
+            {t("history.subtitle")}
           </p>
         </section>
 
         {loading ? (
           <div className="history-empty-card">
-            <h3>Loading interviews...</h3>
+            <h3>{t("common.loadingInterviews")}</h3>
+          </div>
+        ) : interviewsError ? (
+          <div className="history-empty-card" role="alert">
+            <h3>{t("common.loadInterviewsError")}</h3>
+            <p>{t("common.tryAgainLater")}</p>
           </div>
         ) : interviews.length === 0 ? (
           <div className="history-empty-card">
             <div className="history-empty-icon">◌</div>
 
-            <h3>No interviews yet</h3>
+            <h3>{t("common.noInterviews")}</h3>
 
             <p>
-              Your completed interviews will appear here.
+              {t("common.noInterviewsDescription")}
             </p>
           </div>
         ) : (
@@ -122,11 +121,11 @@ function HistoryPage() {
                   <div className="history-card-top">
                     <div>
                       <p className="history-card-label">
-                        INTERVIEW
+                        {t("common.interview")}
                       </p>
 
                       <h2>
-                        Interview #{index + 1}
+                        {t("common.interviewNumber", { number: index + 1 })}
                       </h2>
                     </div>
 
@@ -136,7 +135,7 @@ function HistoryPage() {
                   </div>
 
                   <div className="history-card-status">
-                    {interview.recommendation || "In progress"}
+                    {getRecommendationLabel(interview.recommendation, t, "common.inProgress")}
                   </div>
 
                   <div className="history-card-score">
@@ -155,7 +154,7 @@ function HistoryPage() {
                         `/result/${interview.interview_id}`;
                     }}
                   >
-                    View Results
+                    {t("common.viewResults")}
                     <span>→</span>
                   </button>
                 </div>

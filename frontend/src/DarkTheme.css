@@ -1,0 +1,163 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #e9edf7;
+  --color-primary-hover: #ffffff;
+  --color-text: #e9edf7;
+  --color-text-soft: #bdc5d6;
+  --color-text-muted: #aab4c8;
+  --color-background: #0e1420;
+  --color-surface: #1c2635;
+  --color-border: #415069;
+  --color-border-soft: #415069;
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] :is(.landing-page, .dashboard-page, .history-page, .setup-page, .login-page, .page-background, .page-background-soft) {
+  background: radial-gradient(ellipse at 50% 5%, #252d45 0%, #121b2a 50%, #0e1420 100%);
+  color: #e9edf7;
+}
+
+[data-theme="dark"] :is(.page-circle, .dashboard-bg-one, .dashboard-bg-two, .interview-circle-one, .interview-circle-two, .performance-circle-one, .performance-circle-two, .result-circle-one, .result-circle-two) {
+  background: rgba(141, 120, 186, 0.09);
+}
+
+[data-theme="dark"] :is(.login-page)::before,
+[data-theme="dark"] :is(.login-page)::after {
+  border-color: #38455b;
+}
+
+[data-theme="dark"] :is(.site-brand, .site-logo, .site-user-name) {
+  color: #f0f2fa;
+  border-color: #a6b0c5;
+}
+
+[data-theme="dark"] :is(.settings-button, .mobile-menu-button, .nav-signin, .modal-signin, .secondary-button, .dashboard-logout, .dashboard-card-button, .history-back-button, .history-results-button, .interview-back-button, .performance-back-button, .result-back-button) {
+  background: #273449;
+  border-color: #56647d;
+  color: #f0f2fa;
+}
+
+[data-theme="dark"] :is(.settings-button, .mobile-menu-button, .nav-signin, .modal-signin, .secondary-button, .dashboard-logout, .dashboard-card-button, .history-back-button, .history-results-button, .interview-back-button, .performance-back-button, .result-back-button):hover {
+  background: #35445c;
+  color: #ffffff;
+}
+
+[data-theme="dark"] :is(.nav-signup, .modal-signup, .hero-button, .primary-button, .dashboard-start-button, .start-interview-button) {
+  --button-background: #62558d;
+  --button-hover-background: #776aa4;
+  background: #62558d;
+  border-color: #8e81b7;
+  color: #ffffff;
+}
+
+[data-theme="dark"] :is(.nav-signup, .modal-signup, .hero-button, .primary-button, .dashboard-start-button, .start-interview-button):hover {
+  background: #776aa4;
+}
+
+[data-theme="dark"] :is(.design-card, .feature-card, .dashboard-stat-card, .dashboard-interview-card, .dashboard-empty-card, .history-empty-card, .auth-modal, .settings-menu, .interview-error-card, .result-error-card, .performance-error-card) {
+  --design-card-background: #1c2635;
+  --design-card-border: #415069;
+  background: #1c2635;
+  border-color: #415069;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] :is(.landing-page, .dashboard-page, .history-page, .setup-page, .login-page, .interview-page, .result-page, .performance-page) :is(h1, h2, h3, label, .site-user-name) {
+  color: #edf0f8;
+}
+
+[data-theme="dark"] :is(.landing-page, .dashboard-page, .history-page, .setup-page, .login-page, .interview-page, .result-page, .performance-page) :is(p, small, .site-user-label, .dashboard-stat-title, .dashboard-history-score span, .history-card-label, .history-card-score span, .answer-count, .answer-hint, .interview-question-count span, .score-display span, .result-stat span, .summary-score-value span, .performance-section-heading > span) {
+  color: #bdc5d6;
+}
+
+[data-theme="dark"] :is(.feature-number, .modal-icon, .settings-title, .theme-option, .language-option, .dashboard-stat-number, .dashboard-history-score, .history-card-score strong, .interview-question-count, .interview-progress-percent, .summary-score-value, .summary-item strong, .result-stat strong, .question-card-title span, .suggested-answer-header h3, .login-back, .login-signup-text button, .auth-footer a, .login-forgot-row a, .cv-file-picker-copy strong) {
+  color: #e5e9f4;
+}
+
+[data-theme="dark"] .step-number {
+  color: #25243b;
+}
+
+[data-theme="dark"] .feedback-box li {
+  color: #e5e9f4;
+}
+
+[data-theme="dark"] :is(.theme-option.active, .theme-option:hover, .language-option.active, .language-option:hover) {
+  background: #35445c;
+  color: #ffffff;
+}
+
+[data-theme="dark"] :is(.settings-divider, .step-line, .setup-divider, .result-divider, .summary-divider, .design-divider) {
+  background: #415069;
+}
+
+[data-theme="dark"] :is(.setup-option, .length-options button, .cv-file-picker, .setup-select, .setup-input, .login-field input, .answer-section textarea, .question-section, .answer-box, .result-stat, .result-next-step, .suggested-answer, .voice-notice) {
+  background: #263345;
+  border-color: #52617a;
+  color: #f0f2fa;
+}
+
+[data-theme="dark"] :is(.setup-option:hover, .cv-file-picker:hover, .answer-section textarea:focus) {
+  background: #304158;
+  border-color: #9c8ac8;
+}
+
+[data-theme="dark"] :is(.setup-option.selected, .length-options button.length-selected) {
+  background: #62558d;
+  border-color: #a99aca;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .setup-option.selected small {
+  color: #ffffff;
+}
+
+[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #abb6c9;
+}
+
+[data-theme="dark"] :is(input, textarea, select):focus-visible {
+  outline: 2px solid #bca9e8;
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] :is(.strengths-box, .score-excellent, .result-success-mark) {
+  background: #203d34;
+  border-color: #406454;
+  color: #9fe0b8;
+}
+
+[data-theme="dark"] :is(.improvements-box, .score-average) {
+  background: #443829;
+  border-color: #796447;
+  color: #f0cc91;
+}
+
+[data-theme="dark"] :is(.score-low, .interview-error-icon, .result-error-icon, .performance-error-icon) {
+  background: #493039;
+  color: #ffb6b9;
+}
+
+[data-theme="dark"] :is(.score-good, .recommendation-badge, .history-card-status) {
+  background: #403b5d;
+  color: #d7cdf8;
+}
+
+[data-theme="dark"] :is(.login-page, .setup-page, .interview-page) :is(.login-error, .cv-upload-error, .interview-error) {
+  color: #ffb6b9;
+}
+
+[data-theme="dark"] :is(.login-page, .setup-page) :is(.login-success, .cv-upload-success) {
+  color: #9fe0b8;
+}
+
+[data-theme="dark"] :is(.result-score-excellent strong, .result-score-good strong, .result-score-average strong, .result-score-low strong) {
+  color: #d7cdf8;
+}
+
+@media (max-width: 650px) {
+  [data-theme="dark"] .landing-navigation-items {
+    background: #1c2635;
+    border-color: #415069;
+  }
+}

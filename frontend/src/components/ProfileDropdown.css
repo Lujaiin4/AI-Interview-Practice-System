@@ -1,0 +1,144 @@
+.profile-dropdown {
+  position: relative;
+}
+
+.profile-trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-trigger:focus-visible,
+.profile-links a:focus-visible {
+  outline: 2px solid #8271aa;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.profile-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 20;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid #dce2e9;
+  border-radius: 17px;
+  background: #ffffff;
+  color: #182433;
+  box-shadow: 0 18px 45px rgba(25, 35, 65, 0.16);
+  font-family: var(--font-primary);
+}
+
+.profile-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-heading strong {
+  font-size: 15px;
+}
+
+.profile-heading span,
+.profile-message {
+  color: #667388;
+  font-size: 12px;
+}
+
+.profile-metrics,
+.profile-links {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e4e9ef;
+}
+
+.profile-progress-heading,
+.profile-metric,
+.profile-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.profile-progress-track {
+  height: 7px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7ebf1;
+}
+
+.profile-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #8271aa;
+}
+
+.profile-message {
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.profile-metric {
+  margin-top: 12px;
+}
+
+.profile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-links a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-links a:hover {
+  text-decoration: underline;
+}
+
+[data-theme="soft"] .profile-panel {
+  background: #fffafa;
+  border-color: rgba(201, 168, 189, 0.55);
+}
+
+[data-theme="dark"] .profile-panel {
+  background: #1c2635;
+  border-color: #415069;
+  color: #e9edf7;
+}
+
+[data-theme="dark"] .profile-metrics,
+[data-theme="dark"] .profile-links {
+  border-color: #415069;
+}
+
+[data-theme="dark"] .profile-panel :is(.profile-heading span, .profile-message) {
+  color: #bdc5d6;
+}
+
+[data-theme="dark"] .profile-progress-track {
+  background: #415069;
+}
+
+[data-theme="dark"] .profile-progress-fill {
+  background: #b7a4e0;
+}
+
+@media (max-width: 550px) {
+  .profile-panel {
+    position: fixed;
+    top: 75px;
+    right: 12px;
+    width: min(320px, calc(100% - 24px));
+  }
+}

@@ -1,4 +1,8 @@
-function Brand({ onClick, label = "Interview Practice" }) {
+import { useLanguage } from "../language-context.js";
+
+function Brand({ onClick, label }) {
+  const { t } = useLanguage();
+  const brandLabel = label || t("brand");
   const Element = onClick ? "button" : "div";
 
   return (
@@ -13,7 +17,7 @@ function Brand({ onClick, label = "Interview Practice" }) {
         <span className="site-logo-dot"></span>
       </span>
 
-      <span>{label}</span>
+      <span>{brandLabel}</span>
     </Element>
   );
 }

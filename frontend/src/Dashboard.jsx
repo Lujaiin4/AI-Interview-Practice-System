@@ -1,14 +1,54 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Dashboard.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
+import ProfileDropdown from "./components/ProfileDropdown.jsx";
 import { API_BASE_URL } from "./api.js";
+import { useTheme } from "./theme-context.js";
+import { useLanguage } from "./language-context.js";
+import { getRecommendationLabel } from "./recommendation.js";
 
 function Dashboard() {
+  const { theme, setTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const [user, setUser] = useState(null);
   const [interviews, setInterviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [interviewsError, setInterviewsError] = useState(false);
   const [showAllHistory, setShowAllHistory] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const settingsRef = useRef(null);
+  const settingsButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (window.location.hash === "#interview-progress") {
+      document.getElementById("interview-progress")?.scrollIntoView();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!showSettings) return;
+
+    const closeOnOutsideClick = (event) => {
+      if (!settingsRef.current?.contains(event.target)) {
+        setShowSettings(false);
+      }
+    };
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setShowSettings(false);
+        settingsButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [showSettings]);
 
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
@@ -18,12 +58,17 @@ function Dashboard() {
       setUser(parsedUser);
 
       fetch(`${API_BASE_URL}/interview/user/${parsedUser.user_id}`)
-        .then((response) => response.json())
+        .then((response) => {
+          if (!response.ok) throw new Error(`Interview request failed (${response.status})`);
+          return response.json();
+        })
         .then((data) => {
-          setInterviews(Array.isArray(data) ? data : []);
+          if (!Array.isArray(data)) throw new Error("Invalid interview response");
+          setInterviews(data);
         })
         .catch((error) => {
           console.error("Failed to load interviews:", error);
+          setInterviewsError(true);
         })
         .finally(() => {
           setLoading(false);
@@ -35,6 +80,7 @@ function Dashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem("user");
+    localStorage.removeItem("access_token");
     window.location.href = "/";
   };
 
@@ -78,20 +124,52 @@ const visibleInterviews = showAllHistory
       <Navbar
         className="dashboard-navbar"
         brand={<Brand onClick={() => (window.location.href = "/")} />}
+        showSettings={false}
       >
         <div className="dashboard-nav-right">
-          <div className="dashboard-user site-user">
-            <div className="dashboard-avatar site-user-avatar">
-              {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-            </div>
+          <ProfileDropdown user={user} interviews={interviews} loading={loading} error={interviewsError} />
 
-            <div className="dashboard-user-info site-user-info">
-              <span className="dashboard-user-name site-user-name">
-                {user?.name || "User"}
-              </span>
+          <div className="dashboard-settings" ref={settingsRef}>
+            <button
+              ref={settingsButtonRef}
+              className="dashboard-settings-button"
+              type="button"
+              aria-label={t("common.settings")}
+              aria-expanded={showSettings}
+              aria-controls="dashboard-settings-menu"
+              onClick={() => setShowSettings((previous) => !previous)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9.7 3.2h4.6l.5 2.1a7.6 7.6 0 0 1 1.3.8l2.1-.6 2.3 4-1.6 1.5v1.9l1.6 1.5-2.3 4-2.1-.6a7.6 7.6 0 0 1-1.3.8l-.5 2.1H9.7l-.5-2.1a7.6 7.6 0 0 1-1.3-.8l-2.1.6-2.3-4 1.6-1.5v-1.9L3.5 9.5l2.3-4 2.1.6a7.6 7.6 0 0 1 1.3-.8l.5-2.1Z" />
+                <circle cx="12" cy="12" r="3.1" />
+              </svg>
+            </button>
 
-              <span className="dashboard-user-label site-user-label">Candidate</span>
-            </div>
+            {showSettings && (
+              <div className="dashboard-settings-menu" id="dashboard-settings-menu">
+                <div className="dashboard-settings-title">{t("common.theme")}</div>
+                <div className="dashboard-theme-options">
+                  {["light", "soft", "dark"].map((option) => (
+                    <button
+                      key={option}
+                      className={`dashboard-theme-option ${theme === option ? "active" : ""}`}
+                      type="button"
+                      aria-pressed={theme === option}
+                      onClick={() => setTheme(option)}
+                    >
+                      <span className={`dashboard-theme-swatch ${option}`} aria-hidden="true" />
+                      <span>{t(`common.${option}`)}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="dashboard-settings-divider" />
+                <div className="dashboard-settings-title">{t("common.language")}</div>
+                <div className="dashboard-language-options">
+                  <button className={`dashboard-theme-option ${language === "en" ? "active" : ""}`} type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>{t("common.english")}</button>
+                  <button className={`dashboard-theme-option ${language === "ar" ? "active" : ""}`} type="button" aria-pressed={language === "ar"} onClick={() => setLanguage("ar")}>{t("common.arabic")}</button>
+                </div>
+              </div>
+            )}
           </div>
 
           <button
@@ -99,7 +177,7 @@ const visibleInterviews = showAllHistory
             onClick={handleLogout}
             type="button"
           >
-            Log out
+            {t("common.logOut")}
           </button>
         </div>
       </Navbar>
@@ -108,9 +186,9 @@ const visibleInterviews = showAllHistory
         <section className="dashboard-welcome">
           <div>
             <h1>
-              Welcome back,
+              {t("dashboard.welcome")}
               <br />
-              <em>{user?.name || "there"}.</em>
+              <em>{user?.name || t("dashboard.welcomeFallback")}.</em>
             </h1>
           </div>
 
@@ -119,12 +197,12 @@ const visibleInterviews = showAllHistory
             type="button"
             onClick={handleStartInterview}
           >
-            <span>Start New Interview</span>
+            <span>{t("dashboard.start")}</span>
             <span className="dashboard-arrow">→</span>
           </button>
         </section>
 
-        <section className="dashboard-stats">
+        <section className="dashboard-stats" id="interview-progress">
           <div className="dashboard-stat-card">
             <div className="dashboard-stat-icon purple"></div>
 
@@ -132,7 +210,7 @@ const visibleInterviews = showAllHistory
               <span className="dashboard-stat-number">
                 {interviews.length}
               </span>
-              <span className="dashboard-stat-title">Interviews</span>
+              <span className="dashboard-stat-title">{t("dashboard.interviews")}</span>
             </div>
           </div>
 
@@ -141,7 +219,7 @@ const visibleInterviews = showAllHistory
 
             <div>
               <span className="dashboard-stat-number">{averageScore}</span>
-              <span className="dashboard-stat-title">Average Score</span>
+              <span className="dashboard-stat-title">{t("dashboard.averageScore")}</span>
             </div>
           </div>
 
@@ -153,7 +231,7 @@ const visibleInterviews = showAllHistory
                 {questionsAnswered}
               </span>
               <span className="dashboard-stat-title">
-                Questions Answered
+                {t("dashboard.questionsAnswered")}
               </span>
             </div>
           </div>
@@ -163,7 +241,7 @@ const visibleInterviews = showAllHistory
 
             <div>
               <span className="dashboard-stat-number">{bestScore}</span>
-              <span className="dashboard-stat-title">Best Score</span>
+              <span className="dashboard-stat-title">{t("dashboard.bestScore")}</span>
             </div>
           </div>
         </section>
@@ -171,8 +249,8 @@ const visibleInterviews = showAllHistory
         <section className="dashboard-content">
           <div className="dashboard-section-heading">
             <div>
-              <p className="dashboard-section-label">PRACTICE</p>
-              <h2>Ready to practice?</h2>
+              <p className="dashboard-section-label">{t("dashboard.practice")}</p>
+              <h2>{t("dashboard.ready")}</h2>
             </div>
 
           </div>
@@ -181,12 +259,12 @@ const visibleInterviews = showAllHistory
             <div className="dashboard-card-symbol">✧</div>
 
             <div className="dashboard-card-text">
-              <h3>Start a new interview</h3>
+              <h3>{t("dashboard.startCard")}</h3>
 
               <p>
-                Choose an interview type and let AI
+                {t("dashboard.startDescriptionOne")}
                 <br />
-                help you prepare with realistic questions.
+                {t("dashboard.startDescriptionTwo")}
               </p>
             </div>
 
@@ -195,7 +273,7 @@ const visibleInterviews = showAllHistory
               type="button"
               onClick={handleStartInterview}
             >
-              Begin
+              {t("dashboard.begin")}
               <span>→</span>
             </button>
           </div>
@@ -204,20 +282,25 @@ const visibleInterviews = showAllHistory
         <section className="dashboard-content recent-section">
           <div className="dashboard-section-heading">
             <div>
-              <p className="dashboard-section-label">HISTORY</p>
-              <h2>Recent interviews</h2>
+              <p className="dashboard-section-label">{t("common.history")}</p>
+              <h2>{t("dashboard.recent")}</h2>
             </div>
           </div>
 
           {loading ? (
             <div className="dashboard-empty-card">
-              <h3>Loading interviews...</h3>
+              <h3>{t("common.loadingInterviews")}</h3>
+            </div>
+          ) : interviewsError ? (
+            <div className="dashboard-empty-card" role="alert">
+              <h3>{t("common.loadInterviewsError")}</h3>
+              <p>{t("common.tryAgainLater")}</p>
             </div>
           ) : interviews.length === 0 ? (
             <div className="dashboard-empty-card">
               <div className="dashboard-empty-icon">◌</div>
-              <h3>No interviews yet</h3>
-              <p>Your completed interviews will appear here.</p>
+              <h3>{t("common.noInterviews")}</h3>
+              <p>{t("common.noInterviewsDescription")}</p>
             </div>
           ) : (
             <div className="dashboard-history-list">
@@ -227,9 +310,9 @@ const visibleInterviews = showAllHistory
                   key={interview.interview_id}
                 >
                   <div>
-                    <h3>Interview #{index + 1}</h3>
+                    <h3>{t("common.interviewNumber", { number: index + 1 })}</h3>
                     <p>
-                      {interview.recommendation || "In progress"}
+                      {getRecommendationLabel(interview.recommendation, t, "common.inProgress")}
                     </p>
                   </div>
 
@@ -245,7 +328,7 @@ const visibleInterviews = showAllHistory
                       window.location.href = `/result/${interview.interview_id}`;
                     }}
                   >
-                    View Results
+                    {t("common.viewResults")}
                     <span>→</span>
                   </button>
                 </div>
@@ -263,7 +346,7 @@ const visibleInterviews = showAllHistory
   window.location.href = "/history#top";
 }}
     >
-      View All History <span>→</span>
+      {t("dashboard.viewAll")} <span>→</span>
     </button>
   </div>
 )}

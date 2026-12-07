@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./InterviewPage.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
 import { API_BASE_URL } from "./api.js";
+import { useLanguage } from "./language-context.js";
 
 function InterviewPage() {
+  const { t, language } = useLanguage();
+  const translationRef = useRef(t);
   const [settings, setSettings] = useState(null);
   const [question, setQuestion] = useState("");
   const [interviewId, setInterviewId] = useState(null);
@@ -14,6 +17,98 @@ function InterviewPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [startingRecording, setStartingRecording] = useState(false);
+  const [audioBlob, setAudioBlob] = useState(null);
+  const [audioUrl, setAudioUrl] = useState("");
+  const recorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const timerRef = useRef(null);
+  const audioUrlRef = useRef("");
+  const mountedRef = useRef(true);
+  // Stops React from creating a second interview when the start effect runs twice.
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearTimeout(timerRef.current);
+      if (recorderRef.current?.state !== "inactive") recorderRef.current?.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    };
+  }, []);
+
+  const updateRecording = (blob) => {
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    const url = blob ? URL.createObjectURL(blob) : "";
+    audioUrlRef.current = url;
+    setAudioUrl(url);
+    setAudioBlob(blob);
+  };
+
+  const startRecording = async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError(t("voice.unsupported"));
+      return;
+    }
+    setStartingRecording(true);
+    setError("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      streamRef.current = stream;
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      let failed = false;
+      recorderRef.current = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
+      recorder.onerror = () => {
+        failed = true;
+        if (mountedRef.current) setError(t("voice.recordingFailed"));
+      };
+      recorder.onstop = () => {
+        clearTimeout(timerRef.current);
+        stream.getTracks().forEach((track) => track.stop());
+        if (!mountedRef.current) return;
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        setRecording(false);
+        if (failed) {
+          updateRecording(null);
+        } else if (!blob.size) {
+          updateRecording(null);
+          setError(t("voice.empty"));
+        } else if (blob.size > 10 * 1024 * 1024) {
+          updateRecording(null);
+          setError(t("voice.tooLarge"));
+        } else {
+          updateRecording(blob);
+        }
+      };
+      recorder.start();
+      updateRecording(null);
+      setRecording(true);
+      timerRef.current = setTimeout(() => {
+        if (recorder.state === "recording") recorder.stop();
+      }, 180000);
+    } catch (exception) {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      setError(exception.name === "NotAllowedError" || exception.name === "SecurityError"
+        ? t("voice.permission") : t("voice.recordingFailed"));
+    } finally {
+      if (mountedRef.current) setStartingRecording(false);
+    }
+  };
+
+  useEffect(() => {
+    translationRef.current = t;
+  }, [t]);
 
   useEffect(() => {
     const savedSettings =
@@ -72,17 +167,7 @@ function InterviewPage() {
           await response.json();
 
         if (!response.ok) {
-          const errorMessage =
-            Array.isArray(data.detail)
-              ? data.detail
-                  .map((item) => item.msg)
-                  .join(", ")
-              : typeof data.detail === "object"
-              ? JSON.stringify(data.detail)
-              : data.detail ||
-                "Failed to start interview";
-
-          throw new Error(errorMessage);
+          throw new Error(translationRef.current("interview.startFailed"));
         }
 
         setInterviewId(
@@ -96,20 +181,29 @@ function InterviewPage() {
         setQuestionId(
           data.first_question_id
         );
-      } catch (err) {
-        setError(err.message);
+      } catch {
+        // Allow a retry if no interview was created.
+        startedRef.current = false;
+        setError(translationRef.current("interview.startFailed"));
       } finally {
         setLoading(false);
       }
     };
 
+    if (startedRef.current) return;
+    startedRef.current = true;
     startInterview();
   }, []);
 
   const handleSubmitAnswer = async () => {
-    if (!answer.trim()) {
+    const isVoice = settings?.answerMode === "voice";
+    if (isVoice && !audioBlob) {
+      setError(t("voice.empty"));
+      return;
+    }
+    if (!isVoice && !answer.trim()) {
       setError(
-        "Please write an answer first."
+        t("interview.answerRequired")
       );
 
       return;
@@ -119,28 +213,56 @@ function InterviewPage() {
     setError("");
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/interview/${interviewId}/answer`,
-        {
+      let response;
+      if (isVoice) {
+        const token = localStorage.getItem("access_token");
+        if (!token) {
+          setError(t("voice.signIn"));
+          return;
+        }
+        const formData = new FormData();
+        formData.append("question_id", String(questionId));
+        formData.append("language", language === "ar" ? "ar-SA" : "en-US");
+        formData.append("audio", audioBlob, "answer");
+        response = await fetch(`${API_BASE_URL}/interview/${interviewId}/voice-answer`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        });
+      } else {
+        response = await fetch(`${API_BASE_URL}/interview/${interviewId}/answer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             question_id: questionId,
             answer_text: answer,
+            language,
           }),
-        }
-      );
+        });
+      }
 
       const data =
         await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.detail ||
-            "Failed to submit answer"
-        );
+        if (isVoice) {
+          const errors = {
+            empty_recording: "voice.empty",
+            recording_too_large: "voice.tooLarge",
+            recording_too_long: "voice.tooLong",
+            invalid_recording: "voice.invalid",
+            no_speech_detected: "voice.noSpeech",
+            speech_not_configured: "voice.unavailable",
+            audio_decoder_unavailable: "voice.unavailable",
+            voice_not_configured: "voice.unavailable",
+            speech_failed: "voice.speechFailed",
+            voice_evaluation_failed: "voice.evaluationFailed",
+            answer_already_submitted: "voice.alreadySubmitted",
+          };
+          setError(response.status === 401 ? t("voice.signIn") : t(errors[data.detail] || "voice.uploadFailed"));
+          return;
+        }
+        throw new Error(t("interview.submitFailed"));
       }
 
       if (data.next_question) {
@@ -157,12 +279,13 @@ function InterviewPage() {
         );
 
         setAnswer("");
+        updateRecording(null);
       } else {
         window.location.href =
           `/result/${interviewId}`;
       }
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      setError(t(isVoice ? "voice.uploadFailed" : "interview.submitFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -199,7 +322,7 @@ function InterviewPage() {
             <div className="interview-loader"></div>
 
             <p>
-              Preparing your interview...
+              {t("interview.preparing")}
             </p>
           </div>
         </main>
@@ -232,7 +355,7 @@ function InterviewPage() {
                 "/setup";
             }}
           >
-            ← Back to Setup
+            {t("common.backArrow")} {t("interview.backToSetup")}
           </button>
         </Navbar>
 
@@ -243,11 +366,11 @@ function InterviewPage() {
             </div>
 
             <p className="interview-error-eyebrow">
-              INTERVIEW SETUP
+              {t("interview.setup")}
             </p>
 
             <h1>
-              Unable to start interview
+              {t("interview.unableStart")}
             </h1>
 
             <p>{error}</p>
@@ -259,7 +382,7 @@ function InterviewPage() {
                   "/setup";
               }}
             >
-              Back to Setup
+              {t("interview.backToSetup")}
             </button>
           </div>
         </main>
@@ -291,23 +414,22 @@ function InterviewPage() {
               "/setup";
           }}
         >
-          ← Exit Interview
+          {t("common.backArrow")} {t("interview.exit")}
         </button>
       </Navbar>
 
       <main className="interview-content">
         <div className="interview-heading">
           <p className="interview-eyebrow">
-            YOUR INTERVIEW SESSION
+            {t("interview.session")}
           </p>
 
           <h1>
-            Interview in Progress
+            {t("interview.inProgress")}
           </h1>
 
           <p>
-            Take your time, think carefully,
-            and provide your best answer.
+            {t("interview.inProgressDescription")}
           </p>
         </div>
 
@@ -315,13 +437,13 @@ function InterviewPage() {
           <div className="interview-top-row">
             <div>
               <p className="interview-section-label">
-                CURRENT PROGRESS
+                {t("interview.currentProgress")}
               </p>
 
               <span className="interview-question-count">
-                Question {questionNumber}{" "}
+                {t("interview.questionCount", { current: questionNumber })}{" "}
                 <span>
-                  of {totalQuestions}
+                  {t("interview.questionOf", { total: totalQuestions })}
                 </span>
               </span>
             </div>
@@ -347,7 +469,7 @@ function InterviewPage() {
 
             <div>
               <p className="question-label">
-                INTERVIEW QUESTION
+                {t("interview.questionLabel")}
               </p>
 
               <h2>
@@ -357,18 +479,40 @@ function InterviewPage() {
           </div>
 
           <div className="answer-section">
+            <p className="answer-language-hint">{t("interview.expectedAnswerLanguage")}</p>
+            {settings?.answerMode === "voice" ? (
+              <div className="voice-recorder">
+                <p>{t("voice.privacy")}</p>
+                <div className="voice-actions">
+                  {!recording ? (
+                    <button type="button" onClick={startRecording} disabled={startingRecording || submitting}>
+                      {startingRecording ? t("voice.starting") : audioBlob ? t("voice.recordAgain") : t("voice.record")}
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => recorderRef.current?.stop()}>{t("voice.stop")}</button>
+                  )}
+                  {audioBlob && !recording && (
+                    <button type="button" onClick={() => updateRecording(null)} disabled={submitting}>{t("voice.discard")}</button>
+                  )}
+                </div>
+                {recording && <p role="status">{t("voice.recording")}</p>}
+                {audioUrl && !recording && <audio controls src={audioUrl} aria-label={t("voice.preview")} />}
+              </div>
+            ) : (
+              <>
             <div className="answer-header">
               <label htmlFor="answer">
-                Your Answer
+                {t("interview.yourAnswer")}
               </label>
 
               <span className="answer-count">
-                {answer.length} characters
+                {t("interview.characters", { count: answer.length })}
               </span>
             </div>
 
             <textarea
               id="answer"
+              dir="auto"
               value={answer}
               onChange={(event) => {
                 setAnswer(
@@ -379,7 +523,7 @@ function InterviewPage() {
                   setError("");
                 }
               }}
-              placeholder="Type your answer here..."
+              placeholder={t("interview.answerPlaceholder")}
               rows="8"
               disabled={submitting}
             />
@@ -387,9 +531,10 @@ function InterviewPage() {
             <div className="answer-hint">
               <span>💡</span>
 
-              Try to give a clear and
-              specific answer.
+              {t("interview.answerHint")}
             </div>
+              </>
+            )}
 
             {error && (
               <p className="interview-error">
@@ -403,20 +548,20 @@ function InterviewPage() {
             onClick={
               handleSubmitAnswer
             }
-            disabled={submitting}
+            disabled={submitting || recording || startingRecording}
           >
             {submitting ? (
               <>
                 <span className="button-spinner"></span>
 
-                Evaluating your answer...
+                {t("interview.evaluating")}
               </>
             ) : (
               <>
                 {questionNumber ===
                 totalQuestions
-                  ? "Finish Interview"
-                  : "Submit Answer"}
+                  ? t("interview.finish")
+                  : t("interview.submit")}
 
                 <span className="submit-arrow">
                   →

@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./ResultPage.css";
 import Brand from "./components/Brand.jsx";
 import Navbar from "./components/Navbar.jsx";
 import { API_BASE_URL } from "./api.js";
+import { useLanguage } from "./language-context.js";
+import { getRecommendationLabel } from "./recommendation.js";
 
 function ResultPage() {
+  const { t } = useLanguage();
+  const translationRef = useRef(t);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -12,23 +16,30 @@ function ResultPage() {
   const interviewId = window.location.pathname.split("/").pop();
 
   useEffect(() => {
+    translationRef.current = t;
+  }, [t]);
+
+  useEffect(() => {
     const fetchResult = async () => {
       try {
         const response = await fetch(
-          `${API_BASE_URL}/interview/${interviewId}/result`
+          `${API_BASE_URL}/interview/${interviewId}/result`,
+          { headers: localStorage.getItem("access_token")
+            ? { Authorization: `Bearer ${localStorage.getItem("access_token")}` }
+            : {} }
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.detail || "Failed to load interview result"
-          );
+          throw new Error(response.status === 401
+            ? translationRef.current("voice.signIn")
+            : translationRef.current("result.loadFailed"));
         }
 
         setResult(data);
-      } catch (err) {
-        setError(err.message);
+      } catch (exception) {
+        setError(exception.message || translationRef.current("result.loadFailed"));
       } finally {
         setLoading(false);
       }
@@ -37,15 +48,8 @@ function ResultPage() {
     fetchResult();
   }, [interviewId]);
 
-  const formatRecommendation = (recommendation) => {
-    if (!recommendation) {
-      return "Keep Practicing";
-    }
-
-    return recommendation
-      .replace(/_/g, " ")
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  };
+  const formatRecommendation = (recommendation) =>
+    getRecommendationLabel(recommendation, t, "recommendation.keepPracticing");
 
   const getScoreClass = (score) => {
     if (score >= 90) return "result-score-excellent";
@@ -56,18 +60,18 @@ function ResultPage() {
 
   const getResultMessage = (score) => {
     if (score >= 90) {
-      return "Excellent performance! Your answers demonstrated strong interview readiness.";
+      return t("result.excellent");
     }
 
     if (score >= 80) {
-      return "Great job! You demonstrated a solid level of interview readiness.";
+      return t("result.great");
     }
 
     if (score >= 70) {
-      return "Good effort! Review the feedback below to strengthen your interview skills.";
+      return t("result.good");
     }
 
-    return "Keep practicing! Use the detailed feedback to improve your next interview.";
+    return t("result.keepPracticingMessage");
   };
 
   if (loading) {
@@ -84,7 +88,7 @@ function ResultPage() {
         <main className="result-loading">
           <div className="result-loading-content">
             <div className="result-loader"></div>
-            <p>Preparing your results...</p>
+            <p>{t("result.preparing")}</p>
           </div>
         </main>
       </div>
@@ -113,10 +117,10 @@ function ResultPage() {
             <div className="result-error-icon">!</div>
 
             <p className="result-error-label">
-              INTERVIEW RESULTS
+              {t("result.eyebrow")}
             </p>
 
-            <h1>Unable to load results</h1>
+            <h1>{t("result.unable")}</h1>
 
             <p>{error}</p>
 
@@ -126,7 +130,7 @@ function ResultPage() {
                 window.location.href = "/dashboard";
               }}
             >
-              Back to Dashboard
+              {t("common.backToDashboard")}
             </button>
           </div>
         </main>
@@ -163,21 +167,20 @@ function ResultPage() {
             window.location.href = "/dashboard";
           }}
         >
-          ← Back to Dashboard
+          {t("common.backArrow")} {t("common.backToDashboard")}
         </button>
       </Navbar>
 
       <main className="result-content">
         <header className="result-heading">
           <p className="result-eyebrow">
-            INTERVIEW COMPLETED
+            {t("result.completed")}
           </p>
 
-          <h1>Your Interview Results</h1>
+          <h1>{t("result.title")}</h1>
 
           <p>
-            Your interview has been completed. Here's a summary
-            of your performance and AI evaluation.
+            {t("result.description")}
           </p>
         </header>
 
@@ -187,7 +190,7 @@ function ResultPage() {
           </div>
 
           <p className="score-label">
-            OVERALL SCORE
+            {t("result.score")}
           </p>
 
           <div
@@ -201,7 +204,7 @@ function ResultPage() {
 
           <div className="recommendation-area">
             <span className="recommendation-label">
-              AI RECOMMENDATION
+              {t("result.recommendation")}
             </span>
 
             <span className="recommendation-badge">
@@ -222,7 +225,7 @@ function ResultPage() {
               </div>
 
               <div>
-                <span>QUESTIONS</span>
+                <span>{t("result.questions")}</span>
                 <strong>{questionsAnswered}</strong>
               </div>
             </div>
@@ -233,8 +236,8 @@ function ResultPage() {
               </div>
 
               <div>
-                <span>STATUS</span>
-                <strong>Completed</strong>
+                <span>{t("result.status")}</span>
+                <strong>{t("common.completed")}</strong>
               </div>
             </div>
 
@@ -244,8 +247,8 @@ function ResultPage() {
               </div>
 
               <div>
-                <span>AI REVIEW</span>
-                <strong>Available</strong>
+                <span>{t("result.aiReview")}</span>
+                <strong>{t("common.available")}</strong>
               </div>
             </div>
           </div>
@@ -254,17 +257,15 @@ function ResultPage() {
         <section className="result-next-step">
           <div className="next-step-content">
             <p className="next-step-label">
-              WHAT'S NEXT?
+              {t("result.next")}
             </p>
 
             <h2>
-              See how you performed
+              {t("result.nextTitle")}
             </h2>
 
             <p>
-              Explore the detailed AI feedback for every
-              question, including your strengths, areas to
-              improve, and suggested answers.
+              {t("result.nextDescription")}
             </p>
           </div>
 
@@ -275,7 +276,7 @@ function ResultPage() {
               window.location.href = `/performance/${interviewId}`;
             }}
           >
-            View Performance
+            {t("result.viewPerformance")}
             <span>→</span>
           </button>
         </section>
@@ -288,7 +289,7 @@ function ResultPage() {
               window.location.href = "/dashboard";
             }}
           >
-            Finish & Return to Dashboard
+            {t("result.finish")}
           </button>
         </div>
       </main>
